@@ -1,0 +1,839 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Мейоз 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600&display=swap">
+<style>
+/* Layout: microscope-style dark viewport on the left, tabbed explanation/quiz panel on the right; stacks on phones. */
+:root{
+  --bg:#eaf0ee; --surface:#ffffff; --surface-2:#f2f6f5; --fg:#12201d; --muted:#4d605b; --line:#cfdad6;
+  --accent:#0a7560; --accent-fg:#ffffff; --accent-soft:#d9efe9;
+  --mat:#4f73ff; --pat:#ff6a4d; --ok:#12794a; --ok-soft:#d8f0e3; --bad:#b9322a; --bad-soft:#f8dcd8;
+  --scope-fg:#e6f2ef; --scope-muted:#9db8b1;
+  --f-display:'Unbounded','Manrope',system-ui,sans-serif; --f-body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1715; --surface:#15221f; --surface-2:#1b2b27; --fg:#e3eeeb; --muted:#9bb0aa; --line:#294039;
+    --accent:#3fcfae; --accent-fg:#06201a; --accent-soft:#17382f;
+    --ok:#52d194; --ok-soft:#14352a; --bad:#ff8a7d; --bad-soft:#3d1f1c; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1715; --surface:#15221f; --surface-2:#1b2b27; --fg:#e3eeeb; --muted:#9bb0aa; --line:#294039;
+  --accent:#3fcfae; --accent-fg:#06201a; --accent-soft:#17382f;
+  --ok:#52d194; --ok-soft:#14352a; --bad:#ff8a7d; --bad-soft:#3d1f1c; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{padding-block:28px 18px}
+.kicker{margin:0 0 8px;font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--accent)}
+h1{margin:0;font-family:var(--f-display);font-weight:600;font-size:clamp(26px,5vw,44px);line-height:1.12;text-wrap:balance}
+.lede{margin:10px 0 0;max-width:62ch;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start;padding-bottom:36px}
+@media (max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
+.left{min-width:0;display:flex;flex-direction:column;gap:12px}
+
+/* viewport */
+.scope{position:relative;border-radius:18px;overflow:hidden;height:clamp(320px,50vw,560px);
+  background:radial-gradient(ellipse at 50% 42%,#17332e 0%,#0c1b18 62%,#08130f 100%);color:var(--scope-fg);
+  border:1px solid #1c3a33}
+.scope canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.scope canvas:active{cursor:grabbing}
+.hud{position:absolute;left:14px;top:12px;right:150px;pointer-events:none}
+.hud .grp{font-size:11px;letter-spacing:.12em;font-weight:700;color:#7fe3c8;text-transform:uppercase}
+.hud h2{margin:3px 0 0;font-family:var(--f-display);font-weight:500;font-size:clamp(15px,2.4vw,20px);line-height:1.2;text-wrap:balance}
+.hud .chip{display:inline-block;margin-top:8px;padding:2px 9px;border-radius:999px;background:rgba(127,227,200,.14);border:1px solid rgba(127,227,200,.35);font-size:12px;font-weight:700;color:#aef0dd}
+.tools{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.tools button{width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(10,24,21,.7);color:var(--scope-fg);cursor:pointer;font-weight:700}
+.tools button.txt{width:auto;padding:0 10px;font-size:12px}
+.tools button[aria-pressed="true"]{background:#7fe3c8;color:#06201a;border-color:#7fe3c8}
+.legend{position:absolute;left:14px;bottom:12px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--scope-muted);flex-wrap:wrap;pointer-events:none}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.cap{margin:-4px 2px 0;font-size:12px;color:var(--muted)}
+.brand{position:absolute;right:12px;bottom:12px;background:#fff;border-radius:10px;padding:6px 10px;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.brand img{display:block;height:38px;width:auto;max-width:100%}
+@media (max-width:560px){.hud{right:14px;top:54px}.brand img{height:30px}}
+.tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;transform:translate(-50%,-100%);font-size:12px;font-weight:800;padding:1px 6px;border-radius:7px;background:rgba(8,19,16,.78);border:1px solid currentColor;white-space:nowrap}
+.nogl{display:none;position:absolute;inset:0;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--scope-muted)}
+.scope.nogl-on .nogl{display:flex}
+.scope.nogl-on canvas{display:none}
+
+/* transport */
+.transport{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:9px 14px;font-weight:700;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.pill:focus-visible,.tab:focus-visible,.opt:focus-visible,.tools button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:9px 12px;font-weight:700;cursor:pointer;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.spacer{flex:1}
+.modesw{margin-top:16px}.modesw button{padding:10px 22px;font-size:15px}
+.sp-label{font-size:12px;color:var(--muted);font-weight:700}
+
+/* timeline */
+.timeline{display:flex;flex-wrap:wrap;gap:12px 18px}
+.tl-group{min-width:0}
+.tl-group h3{margin:0 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.tl-pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.pill[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.pill.done{border-color:var(--accent)}
+body.blind .timeline,body.blind .transport .guided{opacity:.35;pointer-events:none}
+body.blind .reveal{display:none}
+.blindmsg{display:none}
+body.blind .blindmsg{display:block}
+
+/* panel */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:6px 18px 20px;min-width:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 -18px 16px;padding:0 12px}
+.tab{border:0;background:transparent;padding:13px 10px 11px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.panel h3.stage{margin:0;font-family:var(--f-display);font-weight:500;font-size:18px;line-height:1.3;text-wrap:balance}
+.panel p{margin:10px 0 0}
+.meta{margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.meta div{background:var(--surface-2);border-radius:12px;padding:10px 12px;min-width:0}
+.meta b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.meta span{font-family:var(--f-display);font-size:18px;font-weight:500;font-variant-numeric:tabular-nums}
+.meta small{display:block;color:var(--muted);font-size:12px}
+.tipbox{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--accent-soft);color:var(--fg);font-size:14px}
+.tipbox strong{color:var(--accent)}
+.selbox{margin-top:14px;padding:12px 14px;border-radius:12px;border:1px dashed var(--line);font-size:14px;color:var(--muted)}
+.selbox.on{border-style:solid;border-color:var(--accent);color:var(--fg)}
+.selbox b{color:var(--fg)}
+.cenline{margin-top:12px;font-size:14px;color:var(--muted)}
+.cenline strong{color:var(--fg)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+
+/* quiz */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted);font-weight:700}
+.bar{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.qtext{margin:16px 0 0;font-weight:700;font-size:16px;line-height:1.45}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.opt{display:block;text-align:left;width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--fg)}
+.opt.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--fg)}
+.opt:disabled{cursor:default}
+.why{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--surface-2);font-size:14px}
+.why b.ok{color:var(--ok)} .why b.bad{color:var(--bad)}
+.blindmsg{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:14px}
+.qnav{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+.order-pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.order-done{margin:12px 0 0;padding-left:22px}
+.order-done li{margin:4px 0}
+.score{font-family:var(--f-display);font-size:40px;font-weight:600;margin:10px 0 0;font-variant-numeric:tabular-nums}
+footer{padding:0 0 30px;color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.sitenav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;font-size:13px;font-weight:700}.sitenav a{color:var(--accent);text-decoration:none}.sitenav a:hover{text-decoration:underline}.sitenav a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <nav class="sitenav" aria-label="Сайт бөлімдері"><a href="index.html">← Басты бет</a></nav>
+    <p class="kicker" id="hKick">ХРОМОСОМАДАН ТӨРТ ЖАСУШАҒА ДЕЙІН</p>
+    <h1 id="hTitle">Мейоз. Ішінен көру</h1>
+    <p class="lede">Әр хроматиданың жолын бақыла: модельді айналдыр, кезеңдерді ауыстыр, соңында тапсырмалармен өзіңді тексер.</p>
+    <div class="seg modesw" id="modeSw" role="group" aria-label="Бөліну түрі" hidden><button data-m="meiosis" aria-pressed="true">Мейоз</button><button data-m="mitosis" aria-pressed="false">Митоз</button></div>
+  </div>
+</header>
+
+<main class="wrap grid">
+  <section class="left" aria-label="Мейоздың 3D моделі">
+    <div class="scope" id="scope">
+      <canvas id="gl" aria-label="Мейоздың үш өлшемді үлгісі"></canvas>
+      <div class="nogl">Бұл құрылғыда 3D көрсету қолжетімсіз. Түсіндірме мен тапсырмалар жұмыс істейді.</div>
+      <div class="hud">
+        <div class="grp reveal" id="hudGrp"></div>
+        <h2 id="hudTitle"></h2>
+        <span class="chip reveal" id="hudChip"></span>
+      </div>
+      <div class="tools">
+        <button id="zIn" aria-label="Үлкейту">+</button>
+        <button id="zOut" aria-label="Кішірейту">−</button>
+        <button id="vReset" class="txt" aria-label="Бастапқы көрініс">Бастапқы</button>
+        <button id="tgLabels" class="txt" aria-pressed="true">Белгілер</button>
+      </div>
+      <div class="tags" id="tags"></div>
+      <div class="legend"><span><i style="background:var(--mat)"></i>Аналық хромосома</span><span><i style="background:var(--pat)"></i>Аталық хромосома</span><span><i style="background:#f2c14e"></i>Центросома</span></div>
+      <div class="brand"><img src="data:image/png;base64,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" alt="Glucose білім беру орталығы"></div>
+    </div>
+    <p class="cap">Айналдыру: саусақпен немесе тінтуірмен · Масштаб: екі саусақ немесе дөңгелек · Хроматиданы бас</p>
+
+    <div class="transport">
+      <button class="btn guided" id="prev">← Артқа</button>
+      <button class="btn primary guided" id="play">▶ Ойнату</button>
+      <button class="btn guided" id="next">Алға →</button>
+      <span class="spacer"></span>
+      <span class="sp-label">Жылдамдық</span>
+      <div class="seg guided" id="speed" role="group" aria-label="Жылдамдық">
+        <button data-s="0.5" aria-pressed="false">0,5×</button>
+        <button data-s="1" aria-pressed="true">1×</button>
+        <button data-s="2" aria-pressed="false">2×</button>
+      </div>
+    </div>
+
+    <nav class="timeline" id="timeline" aria-label="Кезеңдер"></nav>
+  </section>
+
+  <aside class="panel">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tabInfo" aria-selected="true">Түсіндірме</button>
+      <button class="tab" role="tab" id="tabQuiz" aria-selected="false">Тапсырмалар</button>
+    </div>
+
+    <div id="paneInfo">
+      <h3 class="stage" id="stTitle"></h3>
+      <p id="stText"></p>
+      <div class="meta">
+        <div><b>Жиынтық</b><span id="stF"></span><small id="stWhere"></small></div>
+        <div><b>Хромосома</b><span id="stChr"></span><small>саны</small></div>
+        <div><b>Хроматида</b><span id="stChd"></span><small>саны</small></div>
+      </div>
+      <div class="tipbox"><strong>Назар аудар.</strong> <span id="stTip"></span></div>
+      <p class="cenline"><strong>Центросома.</strong> <span id="stCen"></span></p>
+      <div class="selbox" id="selbox">Хроматиданы таңдау үшін моделде оны бас.</div>
+      <p id="note" style="font-size:13px;color:var(--muted)">Үлгіде диплоидты жиынтық 2n = 4: екі гомологты жұп, үлкен және кіші. Профаза II қысқа кезең болғандықтан, моделде бөлек көрсетілмеген. Центросома жануар жасушасына тән: жоғары сатыдағы өсімдіктерде центриольдер болмайды, ал ұршық басқа жолмен түзіледі.</p>
+    </div>
+
+    <div id="paneQuiz" hidden></div>
+  </aside>
+</main>
+
+<footer class="wrap" id="foot">Оқу үлгісі: 2n = 4, бір жұпта ғана емес, екі жұпта да кроссинговер көрсетілген.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- stage content ---------- */
+var STAGES_MEI=[
+ {g:'Интерфаза',pill:'G₁',title:'Интерфаза: G₁ кезеңі',f:'2n2c',where:'жасушада',chr:4,chd:4,
+  text:'Жасуша өседі және бөлінуге дайындалады. Хромосомалар жіңішке, ядро ішінде шашыраңқы орналасқан. Әр хромосома тек бір хроматидадан тұрады.',
+  tip:'Төрт хромосома екі гомологты жұпты құрайды: үлкен және кіші. Көк түс аналық, қызыл түс аталық хромосоманы білдіреді.'},
+ {g:'Интерфаза',pill:'S/G₂',title:'Интерфаза: S және G₂ кезеңдері',f:'2n4c',where:'жасушада',chr:4,chd:8,
+  text:'ДНҚ екі еселенеді (репликация). Әр хромосома центромерада жалғасқан екі қарындас хроматидаға айналады. Хромосома саны өзгермейді, ал ДНҚ мөлшері екі есе артады.',
+  tip:'Қарындас хроматидалар бір-бірінің көшірмесі, сондықтан түстері бірдей.'},
+ {g:'Мейоз I',pill:'Конъюгация',title:'Профаза I: конъюгация',f:'2n4c',where:'жасушада',chr:4,chd:8,
+  text:'Гомологты хромосомалар бір-біріне жақындап, бойымен қатар жатады. Мұндай жұп бивалент немесе тетрада деп аталады: ол 2 хромосомадан және 4 хроматидадан тұрады.',
+  tip:'Бивалентті айналдырып, төрт хроматиданы көр. Жұптың бір жағы көк, екінші жағы қызыл.'},
+ {g:'Мейоз I',pill:'Кроссинговер',title:'Профаза I: кроссинговер',f:'2n4c',where:'жасушада',chr:4,chd:8,
+  text:'Гомологты хромосомалардың қарындас емес хроматидалары өзара бөліктерімен алмасады. Хроматидалар аралас түске боялады: аналық және аталық гендер араласады. Осы кезеңнің соңында ядро қабықшасы ериді.',
+  tip:'Көк хроматидада қызыл иық, қызыл хроматидада көк иық пайда болды. Қарындас хроматидалардың өзгермегенін байқа.'},
+ {g:'Мейоз I',pill:'Метафаза',title:'Метафаза I',f:'2n4c',where:'жасушада',chr:4,chd:8,
+  text:'Биваленттер жасуша экваторына тізіледі. Ұршық жіпшелері әр гомологты хромосоманың центромерасына бір полюстен жалғасады. Биваленттердің бағыты кездейсоқ: аналық хромосома оң жаққа да, сол жаққа да түсуі мүмкін.',
+  tip:'Кіші жұптың бағыты үлкен жұптың бағытына тәуелсіз.'},
+ {g:'Мейоз I',pill:'Анафаза',title:'Анафаза I',f:'n2c',where:'әр полюсте',chr:2,chd:4,
+  text:'Гомологты хромосомалар хроматидаларға бөлінбей, қарама-қарсы полюстерге ажырайды. Сондықтан хромосома саны екі есе азаяды. Бірінші бөлінуді осы себепті редукциялық бөліну дейді.',
+  tip:'Әр полюске әр жұптан бір ғана хромосома барады, бірақ ол әлі екі хроматидадан тұрады.'},
+ {g:'Мейоз I',pill:'Телофаза',title:'Телофаза I және цитокинез',f:'n2c',where:'әр жасушада',chr:2,chd:4,
+  text:'Екі жасуша түзіледі. Әрқайсысында гаплоидты хромосома жиынтығы (n) бар, бірақ хромосомалар әлі екі хроматидадан тұрады. Бөлінулер арасында ДНҚ екі еселенбейді.',
+  tip:'Әр жасушада әр гомологты жұптан тек бір хромосома қалды.'},
+ {g:'Мейоз II',pill:'Метафаза',title:'Метафаза II',f:'n2c',where:'әр жасушада',chr:2,chd:4,
+  text:'Екі жасушада да хромосомалар экваторға тізіледі. Ұршықтың осі бірінші бөлінудегі оське перпендикуляр бағытталған. Бұл бөліну митозға ұқсайды.',
+  tip:'Хромосомалар енді экватор бойымен жатыр, ұршық жіпшелері жоғарыдан және төменнен тартады.'},
+ {g:'Мейоз II',pill:'Анафаза',title:'Анафаза II',f:'2n2c',where:'әр полюсте',chr:4,chd:4,
+  text:'Центромералар бөлініп, қарындас хроматидалар қарама-қарсы полюстерге тарқайды. Әр хроматида енді дербес хромосома болады, сондықтан әр полюсте хромосома саны 2n-ге жетеді.',
+  tip:'Қарындас хроматидалардың түстеріне назар аудар: кроссинговерден кейін олар енді бірдей емес.'},
+ {g:'Мейоз II',pill:'Телофаза',title:'Телофаза II және цитокинез',f:'n1c',where:'әр жасушада',chr:2,chd:2,
+  text:'Төрт гаплоидты жасуша түзіледі. Әр жасушада әр жұптан бір хромосома бар (n), әрқайсысы бір хроматидадан тұрады. Кроссинговер мен хромосомалардың кездейсоқ ажырауының арқасында төрт жасуша да генетикалық әртүрлі.',
+  tip:'Төрт жасушаны салыстыр: түстер тіркесі ешқайсысында бірдей емес.'}
+];
+var STAGES_MIT=[
+ {g:'Интерфаза',pill:'G₁',title:'Интерфаза: G₁ кезеңі',f:'2n2c',where:'жасушада',chr:4,chd:4,
+  text:'Жасуша өседі, белоктар мен органоидтар түзіледі. Хромосомалар жіңішке, ядро ішінде шашыраңқы орналасқан. Әр хромосома бір хроматидадан тұрады.',
+  tip:'Мұнда да 2n = 4: төрт хромосома бар, бірақ гомологтар бір-біріне жақындамайды.'},
+ {g:'Интерфаза',pill:'S/G₂',title:'Интерфаза: S және G₂ кезеңдері',f:'2n4c',where:'жасушада',chr:4,chd:8,
+  text:'ДНҚ екі еселенеді (репликация). Әр хромосома центромерада жалғасқан екі қарындас хроматидаға айналады. Хромосома саны өзгермейді, ал ДНҚ мөлшері екі есе артады.',
+  tip:'Қарындас хроматидалар бірдей, сондықтан бір түсті.'},
+ {g:'Митоз',pill:'Профаза',title:'Профаза',f:'2n4c',where:'жасушада',chr:4,chd:8,
+  text:'Хромосомалар қысқарып, жуандап, жарық микроскопта көрінетін болады. Ядро қабықшасы ериді, ал жасуша полюстерінде бөліну ұршығы түзіле бастайды. Гомологты хромосомалар жұптаспайды, кроссинговер болмайды.',
+  tip:'Мейоздың профаза I-імен салыстыр: бивалент те, түс алмасу да жоқ.'},
+ {g:'Митоз',pill:'Метафаза',title:'Метафаза',f:'2n4c',where:'жасушада',chr:4,chd:8,
+  text:'Барлық хромосомалар экватор жазықтығына тізіледі. Ұршық жіпшелері әр хромосоманың центромерасына екі полюстен де жалғасады. Хромосомалар ең қатты жиырылған күйде болады.',
+  tip:'Хромосомалар жұптасып емес, жеке-жеке тұр. Әр хромосомада екі хроматида бар.'},
+ {g:'Митоз',pill:'Анафаза',title:'Анафаза',f:'2n2c',where:'әр полюсте',chr:4,chd:4,
+  text:'Центромералар бөлініп, қарындас хроматидалар қарама-қарсы полюстерге тартылады. Әр хроматида дербес хромосомаға айналады, сондықтан әр полюсте хромосома саны 2n болады.',
+  tip:'Алмасу болмағандықтан, қарындас хроматидалар бірдей: екі полюстегі жиынтық түсі де бірдей.'},
+ {g:'Митоз',pill:'Телофаза',title:'Телофаза және цитокинез',f:'2n2c',where:'әр жасушада',chr:4,chd:4,
+  text:'Полюстерде ядро қабықшасы қайта түзіледі, хромосомалар жайыла бастайды, ал жасуша екіге бөлінеді. Нәтижесінде аналық жасушамен генетикалық бірдей екі диплоидты жасуша пайда болады.',
+  tip:'Екі жасушаның хромосома жиынтығы да, түстері де толық бірдей.'}
+];
+var CEN_MEI=[
+ 'Ядроның жанында бір центросома орналасқан. Ол екі центриольден және айналасындағы жіпшелерден тұрады.',
+ 'Центросома да екі еселенеді: енді екі центросома қатар тұр.',
+ 'Центросомалар бір-бірінен алыстап, жасушаның қарама-қарсы полюстеріне қарай жылжиды.',
+ 'Центросомалар полюстерге жетті. Олардан ұршық жіпшелері өсе бастайды.',
+ 'Ұршық жіпшелері екі центросомадан басталып, гомологты хромосомалардың центромераларына жалғасады.',
+ 'Центросомалар полюстерде тұр, ал ұршық жіпшелері қысқарып, гомологты хромосомаларды өздеріне тартады.',
+ 'Әр жасуша бір центросоманы қабылдайды.',
+ 'Әр жасушада центросома екіге бөлініп, жаңа полюстерге орналасады. Ұршық осі бірінші бөлінудегі оське перпендикуляр.',
+ 'Центросомалар полюстерде тұр, олардан басталған жіпшелер қарындас хроматидаларды тартады.',
+ 'Төрт жасушаның әрқайсысы бір центросомадан алады.'];
+var CEN_MIT=[
+ 'Ядроның жанында бір центросома орналасқан. Ол екі центриольден және айналасындағы жіпшелерден тұрады.',
+ 'Центросома да екі еселенеді: енді екі центросома қатар тұр.',
+ 'Центросомалар полюстерге қарай ажырайды, олардан ұршық жіпшелері түзіле бастайды.',
+ 'Ұршық жіпшелері екі полюстегі центросомалардан әр хромосоманың центромерасына жалғасады.',
+ 'Центросомалар полюстерде тұр, ал ұршық жіпшелері қысқарып, хроматидаларды тартады.',
+ 'Әр жаңа жасуша бір центросоманы алады.'];
+var GROUPS_MEI=[['Интерфаза',[0,1]],['Мейоз I',[2,3,4,5,6]],['Мейоз II',[7,8,9]]];
+var GROUPS_MIT=[['Интерфаза',[0,1]],['Митоз',[2,3,4,5]]];
+var mode='meiosis',STAGES=STAGES_MEI,N=STAGES.length,GROUPS=GROUPS_MEI;
+function swapOn(){return mode==='meiosis'&&stage>=3}
+var SWAP={1:'lo',2:'lo',5:'up',6:'up'};
+var CLAB=['1','1′','2','2′'];
+
+/* ---------- state ---------- */
+var stage=0,blind=false,playing=false,speed=1,sel=-1,labelsOn=true,hold=0;
+var Model=null;
+
+/* ---------- timeline + info UI ---------- */
+var tl=$('timeline');
+function buildTimeline(){tl.innerHTML='';GROUPS.forEach(function(gr){
+  var d=document.createElement('div');d.className='tl-group';
+  var h=document.createElement('h3');h.textContent=gr[0];d.appendChild(h);
+  var p=document.createElement('div');p.className='tl-pills';
+  gr[1].forEach(function(i){
+    var b=document.createElement('button');b.className='pill';b.type='button';b.textContent=STAGES[i].pill;b.dataset.i=i;
+    b.addEventListener('click',function(){stopPlay();goStage(i)});
+    p.appendChild(b);
+  });
+  d.appendChild(p);tl.appendChild(d);
+});}
+buildTimeline();
+function refreshUI(){
+  var S=STAGES[stage];
+  $('hudGrp').textContent=S.g;
+  $('hudTitle').textContent=blind?'Кезеңді өзің анықта':S.title;
+  $('hudChip').textContent=S.f+' · '+S.where;
+  $('stTitle').textContent=S.title;$('stText').textContent=S.text;
+  $('stF').textContent=S.f;$('stWhere').textContent=S.where;
+  $('stCen').textContent=(mode==='mitosis'?CEN_MIT:CEN_MEI)[stage];$('stChr').textContent=S.chr;$('stChd').textContent=S.chd;$('stTip').textContent=S.tip;
+  [].forEach.call(tl.querySelectorAll('.pill'),function(b){
+    var i=+b.dataset.i;b.setAttribute('aria-current',i===stage?'true':'false');b.classList.toggle('done',i<stage);
+  });
+  $('prev').disabled=stage===0;$('next').disabled=stage===N-1;
+  $('play').textContent=playing?'❚❚ Тоқтату':'▶ Ойнату';
+  updateSel();
+}
+function goStage(i,instant){
+  stage=Math.max(0,Math.min(N-1,i));
+  if(Model)Model.setStage(stage,instant);
+  if(sel>=0&&stage===0&&(sel%2)===1)sel=-1;
+  refreshUI();
+}
+function stopPlay(){playing=false;$('play').textContent='▶ Ойнату'}
+$('prev').onclick=function(){stopPlay();goStage(stage-1)};
+$('next').onclick=function(){stopPlay();goStage(stage+1)};
+$('play').onclick=function(){
+  if(playing){stopPlay();return}
+  if(stage>=N-1)goStage(0);
+  playing=true;hold=0;refreshUI();
+};
+[].forEach.call($('speed').querySelectorAll('button'),function(b){
+  b.onclick=function(){
+    speed=+b.dataset.s;
+    [].forEach.call($('speed').querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+  };
+});
+
+/* ---------- selection info ---------- */
+function updateSel(){
+  var box=$('selbox');
+  if(sel<0){box.className='selbox';box.textContent='Хроматиданы таңдау үшін моделде оны бас.';return}
+  var c=sel>>1,j=sel&1,pair=c>>1,parent=c&1;
+  var col=parent?'var(--pat)':'var(--mat)';
+  var html='<span class="dot" style="background:'+col+'"></span><b>'+CLAB[c]+' хромосома, '+(j?'екінші':'бірінші')+' хроматида</b><br>'+
+    (pair?'Кіші':'Үлкен')+' жұп · '+(parent?'аталық':'аналық')+' гомолог.';
+  if(swapOn()&&SWAP[sel]){
+    html+=' Рекомбинантты хроматида: бір иығы '+(parent?'аналық':'аталық')+' гомологтан алынған.';
+  }else if(swapOn()){
+    html+=' Бұл хроматида кроссинговерге қатыспаған.';
+  }
+  box.className='selbox on';box.innerHTML=html;
+}
+
+/* ---------- 3D model ---------- */
+(function initModel(){
+  var scope=$('scope'),canvas=$('gl'),renderer;
+  if(!window.THREE){scope.classList.add('nogl-on');return}
+  try{renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true})}
+  catch(e){scope.classList.add('nogl-on');return}
+  renderer.setClearColor(0x000000,0);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+
+  var scene=new THREE.Scene();
+  var camera=new THREE.PerspectiveCamera(38,1.6,0.1,100);
+  scene.add(new THREE.HemisphereLight(0xdff4ee,0x1a2a27,0.95));
+  var d1=new THREE.DirectionalLight(0xffffff,0.85);d1.position.set(4,6,8);scene.add(d1);
+  var d2=new THREE.DirectionalLight(0x8fc9ff,0.35);d2.position.set(-6,-3,4);scene.add(d2);
+  var world=new THREE.Group();scene.add(world);
+
+  var MAT=0x4f73ff,PAT=0xff6a4d;
+  var LEN=[1.7,1.0],RAD=[0.13,0.115];
+  var sph=new THREE.SphereGeometry(1,16,12);
+  var cenMat=new THREE.MeshStandardMaterial({color:0xeae6da,roughness:.5});
+  var CH=[],pickables=[];
+  function armMat(col){return new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.08,roughness:.42,metalness:.05})}
+  for(var c=0;c<4;c++)for(var j=0;j<2;j++){
+    var pair=c>>1,parent=c&1,k=2*c+j,L=LEN[pair],r=RAD[pair],base=parent?PAT:MAT;
+    var g=new THREE.Group(),up=armMat(base),lo=armMat(base);
+    var cyl=new THREE.CylinderGeometry(r,r,L/2,18,1,false);
+    var parts=[];
+    var mU=new THREE.Mesh(cyl,up);mU.position.y=L/4;parts.push(mU);
+    var mL=new THREE.Mesh(cyl,lo);mL.position.y=-L/4;parts.push(mL);
+    var cU=new THREE.Mesh(sph,up);cU.scale.setScalar(r);cU.position.y=L/2;parts.push(cU);
+    var cL=new THREE.Mesh(sph,lo);cL.scale.setScalar(r);cL.position.y=-L/2;parts.push(cL);
+    var cn=new THREE.Mesh(sph,cenMat);cn.scale.setScalar(r*1.3);parts.push(cn);
+    parts.forEach(function(m){m.userData.k=k;g.add(m)});
+    world.add(g);
+    CH.push({g:g,up:up,lo:lo,base:base,parts:parts});
+  }
+
+  function circle(){
+    var pts=[];for(var i=0;i<=72;i++){var a=i/72*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a),Math.sin(a),0))}
+    return new THREE.BufferGeometry().setFromPoints(pts);
+  }
+  var cg=circle();
+  function bubble(col,op,ringOp){
+    var gr=new THREE.Group();
+    var f=new THREE.Mesh(sph,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op*0.7,depthWrite:false,side:THREE.FrontSide}));
+    var b=new THREE.Mesh(sph,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false,side:THREE.BackSide}));
+    var ring=new THREE.LineLoop(cg,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:ringOp}));
+    gr.add(b);gr.add(f);gr.add(ring);world.add(gr);return gr;
+  }
+  var cells=[0,1,2,3].map(function(){return bubble(0x62e0c3,.09,.6)});
+  var nuc=bubble(0xbfe9ff,.1,.45);
+
+  function spindle(){
+    var gr=new THREE.Group(),mat=new THREE.LineBasicMaterial({color:0xa8c4bd,transparent:true,opacity:.45});
+    for(var i=0;i<6;i++){
+      var a=i/6*Math.PI*2,cur=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-1,0,0),new THREE.Vector3(0,Math.cos(a)*1.0,Math.sin(a)*1.0),new THREE.Vector3(1,0,0));
+      gr.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cur.getPoints(24)),mat));
+    }
+    world.add(gr);return gr;
+  }
+  var spin=[spindle(),spindle()];
+  function centrosome(){
+    var gr=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:0xf2c14e,emissive:0xf2c14e,emissiveIntensity:.25,roughness:.5});
+    var cgm=new THREE.CylinderGeometry(0.075,0.075,0.34,12);
+    var a=new THREE.Mesh(cgm,m);a.rotation.z=Math.PI/2;gr.add(a);
+    var b=new THREE.Mesh(cgm,m);b.position.y=0.245;gr.add(b);
+    var pos=[],i;
+    for(i=0;i<14;i++){var y=1-2*(i+.5)/14,r=Math.sqrt(1-y*y),ph=i*2.399963,dx=Math.cos(ph)*r,dz=Math.sin(ph)*r;
+      pos.push(dx*.2,y*.2,dz*.2,dx*.75,y*.75,dz*.75)}
+    var lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    gr.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xf2c14e,transparent:true,opacity:.4})));
+    world.add(gr);return gr;
+  }
+  var cens=[0,1,2,3].map(centrosome);
+
+  /* targets: 8 chromatids x8, 4 cells x8 (offset 64), nucleus x8 (96), 2 spindles x8 (104) */
+  var P=Math.PI/2;
+  function cenLayout(v,i){
+    function cen(n,x,y,vis){v.set([x,y,0,vis,0,0,0,0],120+n*8)}
+    var T=2.28;
+    if(i===0){cen(0,0,T,1);cen(1,0,T,0);cen(2,0,T,0);cen(3,0,T,0);return}
+    if(i===1){cen(0,.25,T,1);cen(1,-.25,T,1);cen(2,0,T,0);cen(3,0,T,0);return}
+    if(i===2){cen(0,2.9,1.0,1);cen(1,-2.9,1.0,1);cen(2,0,T,0);cen(3,0,T,0);return}
+    if(mode==='mitosis'){
+      var x=i===3?3.15:3.65;
+      cen(0,x,0,1);cen(1,-x,0,1);cen(2,-x,0,0);cen(3,x,0,0);return;
+    }
+    if(i===3){cen(0,3.1,0,1);cen(1,-3.1,0,1);cen(2,-3.1,0,0);cen(3,3.1,0,0)}
+    else if(i===4){cen(0,3.15,0,1);cen(1,-3.15,0,1);cen(2,-3.15,0,0);cen(3,3.15,0,0)}
+    else if(i===5){cen(0,3.5,0,1);cen(1,-3.5,0,1);cen(2,-3.5,0,0);cen(3,3.5,0,0)}
+    else if(i===6){cen(0,3.7,0,1);cen(1,-3.7,0,1);cen(2,-3.7,0,0);cen(3,3.7,0,0)}
+    else if(i===7){cen(0,2.2,1.75,1);cen(1,-2.2,1.75,1);cen(2,-2.2,-1.75,1);cen(3,2.2,-1.75,1)}
+    else if(i===8){cen(0,2.2,2.35,1);cen(1,-2.2,2.35,1);cen(2,-2.2,-2.35,1);cen(3,2.2,-2.35,1)}
+    else{cen(0,2.2,2.2,1);cen(1,-2.2,2.2,1);cen(2,-2.2,-2.2,1);cen(3,2.2,-2.2,1)}
+  }
+  function target(i){
+    var v=new Float32Array(152);
+    function chr(c,x,y,z,rz,ry,o){
+      o=o||{};var tilt=o.tilt===undefined?0.1:o.tilt,sp=o.sep||[0,0],b=o.b===undefined?1:o.b,th=o.th===undefined?1:o.th;
+      v.set([x+sp[0],y+sp[1],z,0,ry,rz+tilt,1,th],(2*c)*8);
+      v.set([x-sp[0],y-sp[1],z,0,ry,rz-tilt,b,th],(2*c+1)*8);
+    }
+    function cell(n,x,y,sx,sy,sz,vis){v.set([x,y,0,sx,sy,sz,vis,0],64+n*8)}
+    function sp(n,x,y,len,rot,vis,w){v.set([x,y,len,rot,vis,w,0,0],104+n*8)}
+    function one(sx,sy,sz){for(var n=0;n<4;n++)cell(n,0,0,sx,sy,sz,n?0:1)}
+    function two(sx,sy,sz){cell(0,-2.2,0,sx,sy,sz,1);cell(1,2.2,0,sx,sy,sz,1);cell(2,-2.2,0,sx,sy,sz,0);cell(3,2.2,0,sx,sy,sz,0)}
+    function four(sx,sy,sz){cell(0,-2.2,1.35,sx,sy,sz,1);cell(1,2.2,1.35,sx,sy,sz,1);cell(2,-2.2,-1.35,sx,sy,sz,1);cell(3,2.2,-1.35,sx,sy,sz,1)}
+    v.set([0,0,0,2.55,2.0,2.0,0,0],96);
+    sp(0,0,0,3,0,0,1);sp(1,0,0,3,P,0,1);
+    cenLayout(v,i);
+    var G=[[-1.0,0.5,0.3,0.7,0.4],[1.0,-0.2,-0.3,-0.6,-0.5],[-0.3,-0.9,0.5,1.3,0.2],[0.4,0.9,-0.2,-1.1,0.6]];
+    var s;
+    if(mode==='mitosis'){
+      var M=[[0,1.0,0,0,0.3],[0,-1.0,0,0,-0.3],[0.12,0,0.8,0,0.2],[-0.12,0,-0.8,0,-0.2]];
+      if(i<=1){
+        one(3.3,2.5,2.5);v.set([0,0,0,2.55,2.0,2.0,1,0],96);
+        for(s=0;s<4;s++)chr(s,G[s][0],G[s][1],G[s][2],G[s][3],G[s][4],{b:i?1:0,th:i?.58:.5});
+      }else if(i===2){
+        one(3.3,2.5,2.5);sp(0,0,0,3.3,0,.6,1);
+        var H=[[-1.3,0.6,0.4,0.9,0.4],[1.3,-0.5,-0.4,-0.8,-0.4],[-0.4,-1.2,0.5,1.2,0.3],[0.6,1.1,-0.4,-1.0,0.5]];
+        for(s=0;s<4;s++)chr(s,H[s][0],H[s][1],H[s][2],H[s][3],H[s][4]);
+      }else if(i===3){
+        one(3.3,2.5,2.5);sp(0,0,0,3.3,0,1,1);
+        for(s=0;s<4;s++)chr(s,M[s][0],M[s][1],M[s][2],M[s][3],M[s][4]);
+      }else if(i===4){
+        one(3.9,2.5,2.5);sp(0,0,0,3.7,0,1,1);
+        for(s=0;s<4;s++)chr(s,M[s][0],M[s][1],M[s][2],M[s][3],M[s][4],{tilt:0,sep:[2.0,0]});
+      }else{
+        two(1.95,2.1,2.1);sp(0,-2.2,0,2,P,0,1);sp(1,2.2,0,2,P,0,1);
+        for(s=0;s<4;s++)chr(s,M[s][0],M[s][1],M[s][2],M[s][3],M[s][4],{tilt:0,sep:[2.2,0]});
+      }
+      return v;
+    }
+    if(i<=1){
+      one(3.3,2.5,2.5);v.set([0,0,0,2.55,2.0,2.0,1,0],96);
+      for(s=0;s<4;s++)chr(s,G[s][0],G[s][1],G[s][2],G[s][3],G[s][4],{b:i?1:0,th:i?.58:.5});
+    }else if(i===2||i===3){
+      one(3.3,2.5,2.5);v.set([0,0,0,2.55,2.0,2.0,1,0],96);
+      var d=i===2?0.2:0.15,th=i===2?.82:.95;
+      chr(0,-1.4-d,0.4,0,0,0,{th:th});chr(1,-1.4+d,0.4,0,0,0,{th:th});
+      chr(2,1.3-d,-0.5,0,-0.25,0,{th:th});chr(3,1.3+d,-0.5,0,-0.25,0,{th:th});
+    }else if(i===4){
+      one(3.3,2.5,2.5);sp(0,0,0,3.3,0,1,1);
+      chr(0,-0.45,0.8,0,0,0.3);chr(1,0.45,0.8,0,0,-0.3);chr(3,-0.45,-0.95,0.2,0,0.2);chr(2,0.45,-0.95,-0.2,0,-0.2);
+    }else if(i===5){
+      one(3.7,2.5,2.5);sp(0,0,0,3.6,0,1,1);
+      chr(0,-2.3,0.8,0,0,0.3);chr(3,-2.3,-0.95,0.2,0,0.2);chr(1,2.3,0.8,0,0,-0.3);chr(2,2.3,-0.95,-0.2,0,-0.2);
+    }else if(i===6){
+      two(1.95,2.1,2.1);sp(0,-2.2,0,2,P,0,1);sp(1,2.2,0,2,P,0,1);
+      chr(0,-2.65,0.2,0,0,0.2);chr(3,-1.75,-0.25,0,0,-0.2);chr(1,1.75,0.2,0,0,-0.2);chr(2,2.65,-0.25,0,0,0.2);
+    }else if(i===7){
+      two(1.95,2.1,2.1);sp(0,-2.2,0,1.9,P,1,1);sp(1,2.2,0,1.9,P,1,1);
+      chr(0,-3.0,0,0,P,0);chr(3,-1.35,0,0,P,0);chr(1,1.4,0,0,P,0);chr(2,3.05,0,0,P,0);
+    }else if(i===8){
+      two(1.95,2.8,2.1);sp(0,-2.2,0,2.3,P,1,1);sp(1,2.2,0,2.3,P,1,1);
+      var o={tilt:0,sep:[0,1.0]};
+      chr(0,-3.0,0,0,P,0,o);chr(3,-1.35,0,0,P,0,o);chr(1,1.4,0,0,P,0,o);chr(2,3.05,0,0,P,0,o);
+    }else{
+      four(1.95,1.3,1.5);sp(0,-2.2,0,1.9,P,0,1);sp(1,2.2,0,1.9,P,0,1);
+      var o2={tilt:0,sep:[0,1.35]};
+      chr(0,-3.0,0,0,P,0,o2);chr(3,-1.35,0,0,P,0,o2);chr(1,1.4,0,0,P,0,o2);chr(2,3.05,0,0,P,0,o2);
+    }
+    return v;
+  }
+
+  var cur=target(0),from=cur.slice(),to=cur.slice(),t=1,dur=1.5;
+  function paint(){
+    for(var k=0;k<8;k++){
+      var C=CH[k],ucol=C.base,lcol=C.base,other=C.base===MAT?PAT:MAT;
+      if(swapOn()&&SWAP[k]==='lo')lcol=other;
+      if(swapOn()&&SWAP[k]==='up')ucol=other;
+      C.up.color.setHex(ucol);C.up.emissive.setHex(ucol);C.lo.color.setHex(lcol);C.lo.emissive.setHex(lcol);
+      var ei=k===sel?0.6:0.08;C.up.emissiveIntensity=ei;C.lo.emissiveIntensity=ei;
+    }
+  }
+  function apply(v){
+    var k,o,s,g;
+    for(k=0;k<8;k++){
+      o=k*8;g=CH[k].g;s=Math.max(v[o+6],1e-4);
+      g.position.set(v[o],v[o+1],v[o+2]);g.rotation.set(v[o+3],v[o+4],v[o+5]);
+      g.scale.set(s*v[o+7],s,s*v[o+7]);g.visible=v[o+6]>0.02;
+    }
+    for(k=0;k<5;k++){
+      o=64+k*8;g=k<4?cells[k]:nuc;if(k===4)o=96;
+      s=Math.max(v[o+6],1e-4);
+      g.position.set(v[o],v[o+1],v[o+2]);g.scale.set(v[o+3]*s,v[o+4]*s,v[o+5]*s);g.visible=v[o+6]>0.02;
+    }
+    for(k=0;k<2;k++){
+      o=104+k*8;g=spin[k];s=Math.max(v[o+4],1e-4);
+      g.position.set(v[o],v[o+1],0);g.rotation.z=v[o+3];g.scale.set(v[o+2]*s,v[o+5]*s,v[o+5]*s);g.visible=v[o+4]>0.02;
+    }
+    for(k=0;k<4;k++){
+      o=120+k*8;g=cens[k];s=Math.max(v[o+3],1e-4);
+      g.position.set(v[o],v[o+1],v[o+2]);g.scale.setScalar(s);g.visible=v[o+3]>0.02;
+    }
+  }
+  paint();apply(cur);
+
+  var rv={x:0.12,y:0},tr={x:0.12,y:0},zoom=1,tz=1,dragging=false;
+  var tagEls=[];
+  var tagBox=$('tags');
+  for(var q=0;q<8;q++){var e=document.createElement('span');e.className='tag';tagBox.appendChild(e);tagEls.push(e)}
+
+  var W=1,H=1;
+  function resize(){
+    var r=scope.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);
+    renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix();
+  }
+  if(window.ResizeObserver)new ResizeObserver(resize).observe(scope);else window.addEventListener('resize',resize);
+  resize();
+
+  Model={
+    setStage:function(i,instant){
+      from=cur.slice();to=target(i);t=instant||reduce?1:0;dur=reduce?0.01:1.5;
+      if(instant||reduce){cur=to.slice();apply(cur)}
+      paint();
+    },
+    paint:paint,
+    resetView:function(){tr.x=0.12;tr.y=0;tz=1},
+    zoom:function(f){tz=Math.max(0.55,Math.min(2.2,tz*f))},
+    showLabels:function(on){labelsOn=on;tagBox.style.display=on?'':'none'},
+    pickables:function(){
+      var arr=[];CH.forEach(function(C,k){if(C.g.visible&&cur[k*8+6]>0.5)C.parts.forEach(function(m){arr.push(m)})});return arr;
+    }
+  };
+
+  /* interaction */
+  var ptrs={},lastPinch=0,downAt=null,moved=0;
+  canvas.addEventListener('pointerdown',function(e){
+    canvas.setPointerCapture(e.pointerId);ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+    if(Object.keys(ptrs).length===1){downAt={x:e.clientX,y:e.clientY};moved=0;dragging=true}
+    lastPinch=0;
+  });
+  canvas.addEventListener('pointermove',function(e){
+    var p=ptrs[e.pointerId];if(!p)return;
+    var ids=Object.keys(ptrs);
+    if(ids.length===1){
+      var dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);
+      tr.y+=dx*0.008;tr.x=Math.max(-1.2,Math.min(1.2,tr.x+dy*0.008));rv.y=tr.y;rv.x=tr.x;
+    }else if(ids.length===2){
+      var a=ptrs[ids[0]],b=ptrs[ids[1]];
+      if(ids[0]==e.pointerId){a={x:e.clientX,y:e.clientY}}else{b={x:e.clientX,y:e.clientY}}
+      var dd=Math.hypot(a.x-b.x,a.y-b.y);
+      if(lastPinch)Model.zoom(dd/lastPinch);
+      lastPinch=dd;moved+=10;
+    }
+    p.x=e.clientX;p.y=e.clientY;
+  });
+  function onUp(e){
+    var had=!!ptrs[e.pointerId];delete ptrs[e.pointerId];
+    if(Object.keys(ptrs).length===0){
+      dragging=false;lastPinch=0;
+      if(had&&e.type==='pointerup'&&moved<6&&downAt)pick(e.clientX,e.clientY);
+      downAt=null;
+    }
+  }
+  canvas.addEventListener('pointerup',onUp);canvas.addEventListener('pointercancel',onUp);
+  canvas.addEventListener('wheel',function(e){e.preventDefault();Model.zoom(e.deltaY<0?1.1:1/1.1)},{passive:false});
+  var ray=new THREE.Raycaster(),mv=new THREE.Vector2();
+  function pick(cx,cy){
+    var r=canvas.getBoundingClientRect();
+    mv.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1);
+    ray.setFromCamera(mv,camera);
+    var hit=ray.intersectObjects(Model.pickables(),false);
+    sel=hit.length?hit[0].object.userData.k:-1;
+    paint();updateSel();
+  }
+  $('zIn').onclick=function(){Model.zoom(1.2)};
+  $('zOut').onclick=function(){Model.zoom(1/1.2)};
+  $('vReset').onclick=function(){Model.resetView()};
+  $('tgLabels').onclick=function(){var on=$('tgLabels').getAttribute('aria-pressed')!=='true';$('tgLabels').setAttribute('aria-pressed',on?'true':'false');Model.showLabels(on)};
+
+  /* loop */
+  var last=performance.now(),v3=new THREE.Vector3();
+  function ease(x){return x*x*(3-2*x)}
+  function frame(now){
+    requestAnimationFrame(frame);
+    var dt=Math.min(0.05,(now-last)/1000);last=now;
+    if(t<1){
+      t=Math.min(1,t+dt*speed/dur);var e=ease(t);
+      for(var n=0;n<cur.length;n++)cur[n]=from[n]+(to[n]-from[n])*e;
+      apply(cur);
+    }else if(playing){
+      hold+=dt*speed;
+      if(hold>1.5){hold=0;if(stage<N-1)goStage(stage+1);else{stopPlay();refreshUI()}}
+    }
+    if(!dragging){rv.x+=(tr.x-rv.x)*0.12;rv.y+=(tr.y-rv.y)*0.12}
+    zoom+=(tz-zoom)*0.15;
+    world.rotation.set(rv.x,rv.y,0);
+    var asp=W/H,base=Math.max(5.1/(Math.tan(19*Math.PI/180)*asp),9.4);
+    camera.position.set(0,0,base/zoom);camera.lookAt(0,0,0);
+    world.updateMatrixWorld(true);
+    renderer.render(scene,camera);
+    if(labelsOn){
+      for(var k=0;k<8;k++){
+        var el=tagEls[k],C=CH[k],ok=C.g.visible&&cur[k*8+6]>0.6;
+        if(ok&&(k&1)){var a=k-1,d=Math.hypot(cur[k*8]-cur[a*8],cur[k*8+1]-cur[a*8+1],cur[k*8+2]-cur[a*8+2]);if(d<0.5)ok=false}
+        if(!ok){el.style.display='none';continue}
+        v3.set(0,0,0);C.g.localToWorld(v3);v3.project(camera);
+        el.style.display='';el.textContent=CLAB[k>>1];el.style.color=(k>>1)&1?'#ff8a73':'#7f9bff';
+        el.style.left=((v3.x*0.5+0.5)*W)+'px';el.style.top=((-v3.y*0.5+0.5)*H-8)+'px';
+      }
+    }
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ---------- tabs ---------- */
+function showTab(q){
+  $('tabInfo').setAttribute('aria-selected',q?'false':'true');
+  $('tabQuiz').setAttribute('aria-selected',q?'true':'false');
+  $('paneInfo').hidden=q;$('paneQuiz').hidden=!q;
+  if(!q)setBlind(false);else renderQ();
+}
+$('tabInfo').onclick=function(){showTab(false)};
+$('tabQuiz').onclick=function(){showTab(true)};
+function setBlind(on){
+  blind=on;document.body.classList.toggle('blind',on);
+  if(on)stopPlay();
+  $('hudTitle').textContent=on?'Кезеңді өзің анықта':STAGES[stage].title;
+}
+
+/* ---------- quiz ---------- */
+var QS_MEI=[
+ {q:'Мейоздың нәтижесінде бір диплоидты жасушадан қанша жасуша түзіледі?',o:['2 диплоидты жасуша','4 гаплоидты жасуша','4 диплоидты жасуша','2 гаплоидты жасуша'],a:1,
+  why:'Мейоз екі бөлінуден тұрады, ал ДНҚ тек бір рет екі еселенеді. Сондықтан төрт гаплоидты жасуша пайда болады.'},
+ {q:'Модельде мейоздың қай кезеңі көрсетілген?',stage:4,o:['Профаза I','Метафаза I','Анафаза I','Метафаза II'],a:1,
+  why:'Биваленттер экваторда тұр, ал гомологты хромосомалар центромераларымен қарама-қарсы полюстерге бағытталған. Бұл метафаза I.'},
+ {q:'Кроссинговер қай кезеңде өтеді?',o:['Интерфазада','Профаза I-де','Анафаза I-де','Телофаза II-де'],a:1,
+  why:'Кроссинговер бивалент түзілгеннен кейін, профаза I-де гомологты хромосомалардың қарындас емес хроматидалары арасында өтеді.'},
+ {q:'Анафаза I-де полюстерге не ажырайды?',o:['Қарындас хроматидалар','Гомологты хромосомалар','Ядро қабықшалары','Бүкіл бивалент өзгеріссіз'],a:1,
+  why:'Бірінші бөлінуде гомологты хромосомалар ажырайды, ал қарындас хроматидалар центромерада жалғасып тұра береді.'},
+ {q:'Модельде қай кезең көрсетілген?',stage:8,o:['Метафаза II','Анафаза II','Телофаза I','Анафаза I'],a:1,
+  why:'Екі жасуша бар, әр хромосоманың қарындас хроматидалары қарама-қарсы полюстерге тарқап барады. Бұл анафаза II.'},
+ {q:'Метафаза I-де жасушадағы хромосома саны мен ДНҚ мөлшері қандай?',o:['2n4c','n2c','2n2c','n1c'],a:0,
+  why:'Репликациядан кейін де, бірінші бөлінуге дейін де жасушада диплоидты хромосома жиынтығы (2n) және ДНҚ-ның төрт үлесі (4c) сақталады.'},
+ {q:'Телофаза II-нің соңында әр жасушадағы жиынтық қандай?',o:['2n4c','n2c','n1c','2n2c'],a:2,
+  why:'Әр жасушада гаплоидты жиынтық (n) бар, әр хромосома бір хроматидадан тұрады, сондықтан ДНҚ мөлшері 1c.'},
+ {q:'Модельде көрсетілген құбылыс қалай аталады?',stage:2,o:['Конъюгация','Кроссинговер','Репликация','Цитокинез'],a:0,
+  why:'Гомологты хромосомалар қатар жатып, бивалент түзіп тұр. Бұл конъюгация. Кроссинговер бұдан кейін, хроматидалар бөлік алмасқанда басталады.'},
+ {q:'Мейоздың бірінші бөлінуін неге редукциялық дейді?',o:['Хромосома саны екі есе азаяды','Хроматидалар саны артады','ДНҚ екі еселенеді','Жасушалар саны азаяды'],a:0,
+  why:'Гомологты хромосомалар ажыраған соң, әр жасушада хромосома саны 2n-нен n-ге дейін кемиді.'},
+ {q:'Мейоздың бөлінулері арасында ДНҚ репликациясы өте ме?',o:['Иә, толық өтеді','Иә, жартылай өтеді','Жоқ, өтпейді','Тек екінші бөлінуден кейін өтеді'],a:2,
+  why:'Репликация тек интерфазаның S кезеңінде болады. Екі бөліну аралығында ДНҚ қайта екі еселенбейді.'},
+ {q:'Модельде қай кезең көрсетілген?',stage:5,o:['Анафаза I','Анафаза II','Метафаза I','Телофаза I'],a:0,
+  why:'Жасуша әлі біреу, ал полюстерге екі хроматидадан тұратын гомологты хромосомалар ажырап барады. Бұл анафаза I.'},
+ {q:'Үлгіде (2n = 4) метафаза I-де барлығы неше хроматида бар?',o:['4','8','2','16'],a:1,
+  why:'Төрт хромосоманың әрқайсысы екі хроматидадан тұрады: 4 × 2 = 8.'},
+ {q:'Гомологты хромосомалардың кездейсоқ ажырауы нәтижесінде не артады?',o:['Генетикалық алуан түрлілік','Хромосома саны','Бірдей жасушалар саны','Хроматидалар саны'],a:0,
+  why:'Жұптар бір-бірінен тәуелсіз бөлінетіндіктен, гаметаларда аналық және аталық хромосомалардың түрлі тіркестері пайда болады.'},
+ {q:'Жануар жасушасында бөліну ұршығының жіпшелері қай құрылымның айналасынан түзіледі?',o:['Центросомадан','Ядрошықтан','Рибосомадан','Лизосомадан'],a:0,
+  why:'Центросома (екі центриольден тұрады) полюстерде орналасып, ұршық жіпшелерінің түзілу орталығы болады.'},
+ {type:'order',q:'Оқиғаларды мейоздағы ретімен орналастыр. Әр оқиғаны ретімен бас.',
+  items:['Конъюгация және кроссинговер','Биваленттердің экваторға тізілуі','Гомологты хромосомалардың ажырауы','Қарындас хроматидалардың ажырауы','Төрт гаплоидты жасушаның түзілуі'],
+  why:'Дұрыс реті: профаза I → метафаза I → анафаза I → анафаза II → телофаза II.'}
+];
+var QS_MIT=[
+ {q:'Митоздың нәтижесінде бір диплоидты жасушадан қанша жасуша түзіледі?',o:['2 диплоидты жасуша','4 гаплоидты жасуша','2 гаплоидты жасуша','4 диплоидты жасуша'],a:0,
+  why:'Митозда ДНҚ бір рет екі еселенеді де, жасуша бір рет бөлінеді. Нәтижесінде аналық жасуша тәрізді екі диплоидты жасуша пайда болады.'},
+ {q:'Модельде митоздың қай кезеңі көрсетілген?',stage:3,o:['Профаза','Метафаза','Анафаза','Телофаза'],a:1,
+  why:'Барлық хромосомалар экватор жазықтығында жеке-жеке тұр, ал хроматидалар әлі ажырамаған. Бұл метафаза.'},
+ {q:'Митоздың қай кезеңінде қарындас хроматидалар ажырайды?',o:['Профазада','Метафазада','Анафазада','Телофазада'],a:2,
+  why:'Анафазада центромералар бөлініп, қарындас хроматидалар қарама-қарсы полюстерге тартылады.'},
+ {q:'Модельде қай кезең көрсетілген?',stage:4,o:['Метафаза','Анафаза','Телофаза','Профаза'],a:1,
+  why:'Жасуша әлі біреу, ал хроматидалар қарама-қарсы полюстерге тарқап барады. Бұл анафаза.'},
+ {q:'Митоз анафазасында әр полюстегі хромосома жиынтығы қандай?',o:['2n4c','n2c','2n2c','n1c'],a:2,
+  why:'Хроматидалар дербес хромосомаға айналады, сондықтан әр полюсте диплоидты жиынтық (2n) және ДНҚ-ның екі үлесі (2c) болады.'},
+ {q:'Митозда кроссинговер өте ме?',o:['Иә, профазада','Иә, метафазада','Тек анафазада','Жоқ, өтпейді'],a:3,
+  why:'Митозда гомологты хромосомалар жұптаспайды, сондықтан хроматидалар бөлік алмаспайды.'},
+ {q:'Үлгіде (2n = 4) метафазада барлығы неше хроматида бар?',o:['4','8','2','16'],a:1,
+  why:'Төрт хромосоманың әрқайсысы екі хроматидадан тұрады: 4 × 2 = 8.'},
+ {q:'Модельдегі жасушада хромосома жиынтығы қандай?',stage:1,o:['2n2c','2n4c','n2c','n1c'],a:1,
+  why:'Хромосомалардың әрқайсысы X тәрізді, яғни екі хроматидадан тұрады. Хромосома саны 4 (2n), ал хроматида саны 8 (4c).'},
+ {q:'Митоздың басты биологиялық маңызы қандай?',o:['Организмнің өсуі және жасушалардың жаңаруы','Жыныс жасушаларының түзілуі','Генетикалық алуан түрліліктің артуы','Хромосома санының екі есе азаюы'],a:0,
+  why:'Митоз генетикалық бірдей жасушалар береді, сондықтан ол өсуге, жараның жазылуына және жасушалардың жаңаруына қызмет етеді.'},
+ {q:'Гомологты хромосомалардың конъюгациясы қай бөлінуге тән?',o:['Тек мейозға','Тек митозға','Екеуіне де','Екеуіне де тән емес'],a:0,
+  why:'Конъюгация мен кроссинговер тек мейоздың профаза I-іне тән.'},
+ {q:'Жануар жасушасында бөліну ұршығының жіпшелері қай құрылымның айналасынан түзіледі?',o:['Центросомадан','Ядрошықтан','Рибосомадан','Лизосомадан'],a:0,
+  why:'Центросома (екі центриольден тұрады) полюстерде орналасып, ұршық жіпшелерінің түзілу орталығы болады.'},
+ {type:'order',q:'Митоз кезеңдерін ретімен орналастыр. Әр оқиғаны ретімен бас.',
+  items:['Хромосомалардың жиырылуы, ядро қабықшасының еруі','Хромосомалардың экваторға тізілуі','Қарындас хроматидалардың ажырауы','Екі жасушаның түзілуі'],
+  why:'Дұрыс реті: профаза → метафаза → анафаза → телофаза және цитокинез.'}
+];
+var QS=QS_MEI;
+var qi=0,score=0,answered=false,orderPick=[];
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var orderShuf=null;
+function renderQ(){
+  var box=$('paneQuiz');
+  if(qi>=QS.length){
+    setBlind(false);
+    var pct=score/QS.length;
+    var msg=pct>=.85?'Тамаша! '+(mode==='mitosis'?'Митозды':'Мейозды')+' жақсы меңгергенсің.':pct>=.6?'Жақсы нәтиже. Қате жауаптарды модельден тағы қарап шық.':'Модельді қайта қарап, кезеңдерді бір-бірлеп өтіп шық, сосын тағы байқап көр.';
+    box.innerHTML='<div class="qhead"><span>Нәтиже</span></div><p class="score">'+score+' / '+QS.length+'</p><p>'+msg+'</p><div class="qnav"><button class="btn primary" id="qRestart">Қайта бастау</button></div>';
+    $('qRestart').onclick=function(){qi=0;score=0;orderShuf=null;renderQ()};
+    return;
+  }
+  var Q=QS[qi];answered=false;orderPick=[];
+  var h='<div class="qhead"><span>'+(qi+1)+' / '+QS.length+'</span><span>Ұпай: '+score+'</span></div><div class="bar"><i style="width:'+(qi/QS.length*100)+'%"></i></div>';
+  h+='<p class="qtext">'+Q.q+'</p>';
+  if(Q.stage!==undefined){
+    h+='<div class="blindmsg" style="display:block">Модель сұраққа сай кезеңге қойылды. Оны айналдырып, жақынырақ қарап көр.</div>';
+    setBlind(true);goStage(Q.stage);
+  }else setBlind(false);
+  if(Q.type==='order'){
+    if(!orderShuf)orderShuf=shuffle(Q.items);
+    h+='<div class="order-pick" id="ordPick"></div><ol class="order-done" id="ordDone"></ol><div class="qnav"><button class="btn" id="ordClear">Тазалау</button></div>';
+  }else{
+    h+='<div class="opts" id="opts">'+Q.o.map(function(t,i){return '<button class="opt" data-i="'+i+'">'+t+'</button>'}).join('')+'</div>';
+  }
+  h+='<div id="qfb"></div><div class="qnav" id="qnav"></div>';
+  box.innerHTML=h;
+  if(Q.type==='order')drawOrder();
+  else [].forEach.call(box.querySelectorAll('.opt'),function(b){b.onclick=function(){answer(+b.dataset.i)}});
+  if(Q.type==='order')$('ordClear').onclick=function(){if(!answered){orderPick=[];drawOrder()}};
+}
+function drawOrder(){
+  var Q=QS[qi],pk=$('ordPick'),dn=$('ordDone');
+  pk.innerHTML='';dn.innerHTML='';
+  orderShuf.forEach(function(t){
+    var b=document.createElement('button');b.className='opt';b.style.width='auto';b.textContent=t;
+    b.disabled=answered||orderPick.indexOf(t)>=0;
+    b.onclick=function(){orderPick.push(t);drawOrder();if(orderPick.length===Q.items.length)finishOrder()};
+    pk.appendChild(b);
+  });
+  orderPick.forEach(function(t){var li=document.createElement('li');li.textContent=t;dn.appendChild(li)});
+}
+function finishOrder(){
+  var Q=QS[qi],ok=orderPick.every(function(t,i){return t===Q.items[i]});
+  answered=true;if(ok)score++;
+  $('ordClear').disabled=true;
+  $('qfb').innerHTML='<div class="why"><b class="'+(ok?'ok':'bad')+'">'+(ok?'Дұрыс!':'Қате.')+'</b> '+Q.why+'</div>';
+  nextBtn();
+}
+function answer(i){
+  if(answered)return;answered=true;
+  var Q=QS[qi],ok=i===Q.a;if(ok)score++;
+  [].forEach.call($('opts').querySelectorAll('.opt'),function(b,n){
+    b.disabled=true;if(n===Q.a)b.classList.add('ok');else if(n===i)b.classList.add('bad');
+  });
+  if(Q.stage!==undefined)setBlind(false);
+  $('qfb').innerHTML='<div class="why"><b class="'+(ok?'ok':'bad')+'">'+(ok?'Дұрыс!':'Қате.')+'</b> '+Q.why+'</div>';
+  nextBtn();
+}
+function nextBtn(){
+  var last=qi===QS.length-1;
+  $('qnav').innerHTML='<button class="btn primary" id="qNext">'+(last?'Нәтижені көру':'Келесі сұрақ →')+'</button>';
+  $('qNext').onclick=function(){qi++;orderShuf=null;renderQ()};
+}
+
+/* ---------- mode switch ---------- */
+function setMode(m){
+  if(m===mode)return;
+  stopPlay();mode=m;sel=-1;
+  var mit=m==='mitosis';
+  STAGES=mit?STAGES_MIT:STAGES_MEI;N=STAGES.length;GROUPS=mit?GROUPS_MIT:GROUPS_MEI;QS=mit?QS_MIT:QS_MEI;
+  qi=0;score=0;orderShuf=null;
+  [].forEach.call($('modeSw').querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',b.dataset.m===m?'true':'false')});
+  $('hKick').textContent=mit?'ХРОМОСОМАДАН ЕКІ ЖАСУШАҒА ДЕЙІН':'ХРОМОСОМАДАН ТӨРТ ЖАСУШАҒА ДЕЙІН';
+  $('hTitle').textContent=mit?'Митоз. Ішінен көру':'Мейоз. Ішінен көру';
+  $('note').textContent=mit?'Үлгіде диплоидты жиынтық 2n = 4: екі гомологты жұп, үлкен және кіші. Митозда гомологтар жұптаспайды, барлық хромосомалар экваторға жеке-жеке тізіледі. Центросома жануар жасушасына тән: жоғары сатыдағы өсімдіктерде центриольдер болмайды, ал ұршық басқа жолмен түзіледі.':'Үлгіде диплоидты жиынтық 2n = 4: екі гомологты жұп, үлкен және кіші. Профаза II қысқа кезең болғандықтан, моделде бөлек көрсетілмеген. Центросома жануар жасушасына тән: жоғары сатыдағы өсімдіктерде центриольдер болмайды, ал ұршық басқа жолмен түзіледі.';
+  $('foot').textContent=mit?'Оқу үлгісі: 2n = 4. Хромосомалардың саны мен түстері мейоз үлгісіндегідей, салыстыруға ыңғайлы.':'Оқу үлгісі: 2n = 4, екі жұпта да кроссинговер көрсетілген.';
+  buildTimeline();showTab(false);goStage(0);
+}
+[].forEach.call($('modeSw').querySelectorAll('button'),function(b){b.onclick=function(){setMode(b.dataset.m)}});
+
+/* ---------- start ---------- */
+goStage(0,true);
+})();
+</script>
+
+</body></html>
+</body></html>
