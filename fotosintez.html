@@ -234,15 +234,15 @@ const XMIN=-14,XMAX=20;
 })();
 function blob(mat,x,y,sx,sy,sz){const m=new THREE.Mesh(sphG,mat);m.position.set(x,y,0);m.scale.set(sx,sy,sz);g.add(m);return m;}
 function ballAt(mat,r,x,y,z){const m=new THREE.Mesh(sphG,mat);m.scale.setScalar(r);m.position.set(x,y,z||0);g.add(m);return m;}
-const PSX=[-11,6.6];
+const PSX=[-11,6.6]; let PHEO=null, FDX=null;
 PSX.forEach((x,i)=>{
   blob(MS.ps,x,0,2.7,3.3,3.0);
-  ballAt(MS.rc,.75,x,-.9); ballAt(MS.ph,i?.45:.5,x,1.1);
+  ballAt(MS.rc,.75,x,-.9); if(i===0) PHEO=ballAt(std(0xff8fc8),.7,x,1.1); else ballAt(MS.ph,.4,x,1.1);
   [[-1.9,.2],[-1.4,-1.3],[1.8,.4],[1.6,-1.2]].forEach(a=>ballAt(MS.chl,.5,x+a[0],a[1],.6));
 });
 blob(MS.cyt,-2.6,0,2.2,3.6,2.8); [-1,0,1].forEach(y=>ballAt(std(0xc35bd0),.5,-2.6,y));
 const POS={pq:V3(-6.6,.5,0),pc:V3(1.8,-3.4,0),fd:V3(10.6,3.4,0),c2:V3(12.9,2.3,0),c3:V3(14.2,4.0,0),nadp:V3(15.6,5.4,0)};
-ballAt(MS.pq,.7,POS.pq.x,POS.pq.y); ballAt(MS.pc,.8,POS.pc.x,POS.pc.y); ballAt(MS.fd,.8,POS.fd.x,POS.fd.y);
+ballAt(MS.pq,.7,POS.pq.x,POS.pq.y); ballAt(MS.pc,.8,POS.pc.x,POS.pc.y); FDX=ballAt(MS.fd,1.0,POS.fd.x,POS.fd.y);
 ballAt(MS.c2,.65,POS.c2.x,POS.c2.y); ballAt(MS.c2,.65,POS.c3.x,POS.c3.y);
 const NADP=ballAt(MS.nadp,.9,POS.nadp.x,POS.nadp.y);
 ballAt(MS.syn,1.0,18.4,-.6);
@@ -306,7 +306,7 @@ let step=0, playing=false, playT=0, T=0;
 const L=(t,get,big)=>addLabel('fs',t,get,{big:big});
 L('ФЖ II',()=>V3(-11,4.7,0),true); L('ФЖ I',()=>V3(6.6,4.7,0),true); L('Цитохром b₆f',()=>V3(-2.6,4.7,0),true);
 L('Строма',()=>V3(-13.2,6.4,0),true); L('Тилакоид ішкі кеңістігі',()=>V3(-3,-7.4,0),true); L('Тилакоид мембранасы',()=>V3(2.6,.2,0));
-L('Пластохинон',()=>V3(-6.6,2.0,0)); L('Пластоцианин',()=>V3(1.8,-5.0,0)); L('Ферредоксин',()=>V3(10.6,5.2,0));
+L('Пластохинон',()=>V3(-6.6,2.0,0)); L('Пластоцианин',()=>V3(1.8,-5.0,0)); L('Феофитин',()=>V3(-11,2.9,0),true); L('Ферредоксин',()=>V3(10.6,5.3,0),true);
 L(()=>step>=7?'NADPH':'NADP⁺',()=>V3(15.6,7.2,0),true); L('АТФ-синтаза',()=>V3(18.4,5.8,0));
 L('АТФ',()=>STAR.visible?V3(20.8,7.4,0):null,true);
 L('Су (H₂O)',()=>step===0?V3(-8.6,-5.2,0):null); L('Су фотолизі',()=>step===1?V3(-8.2,-6.8,0):null,true); L('O₂',()=>step>=1?V3(-13.4,-7.7,0):null);
@@ -359,6 +359,7 @@ function frame(now){
   const ut=STEPNODE[step]; eu+=(ut-eu)*Math.min(1,dt*(reduce?30:1.7)); if(Math.abs(ut-eu)<.004) eu=ut;
   ELE.position.copy(curve.getPoint(clamp(eu/10,0,1))); ELE.scale.setScalar(1+.12*Math.sin(T*8));
   PH.forEach(p=>{const f=(T*.5+p.k/3+p.i*.3)%1; p.m.position.set(p.x-5+3.5*f,8.5-4.9*f,0); p.m.scale.setScalar(.7+.5*Math.sin(f*Math.PI));});
+  PHEO.scale.setScalar(.7*(1+(Math.abs(eu-2)<.6?.25*Math.sin(T*8):0))); FDX.scale.setScalar(1.0*(1+(Math.abs(eu-7)<.6?.25*Math.sin(T*8):0)));
   const k=Math.min(1,dt*4);
   HP.forEach((h,i)=>{h.a.tp=h.base.clone().add(V3(0,.18*Math.sin(T*1.5+i),0)); h.a.ts=i<NH[step]?1:0; stepActor(h.a,k);});
   WATER.ts=step===0?1:0; stepActor(WATER,k);
