@@ -139,6 +139,7 @@ ol.steps button:focus-visible{outline:2px solid var(--accent);outline-offset:2px
         <span><i class="sw" style="background:#3fbf78"></i>АТФ</span>
         <span><i class="sw" style="background:#ff9c52"></i>НАДФ·Н₂</span>
         <span><i class="sw" style="background:#9fb4d6"></i>НАДФ⁺</span>
+        <span><i class="sw" style="background:#9b7be0"></i>РДФ карбоксилаза</span>
       </div>
     </aside>
   </main>
@@ -288,6 +289,13 @@ const a4=arrow([[11,-5.2],[11,-6],[11,-6.8]]);
 const a5=arrow([[8.4,-10.6],[3,-12.4],[-5,-11.4],[-9,-8.4]]);
 const a6=arrow([[11,-11.2],[11,-12.1],[11,-12.7]]);
 const a7=arrow([[-9,-3.6],[-9,0.5],[-9,4.8]]);
+/* enzyme RuBisCO on the carboxylation arrow */
+const ENZ=glass(0x9b7be0,.6), ENZ_ON=glass(0xd2b8ff,.85);
+const ENZG=new THREE.Group(); ENZG.position.set(-2.4,8,.3); g.add(ENZG);
+(function(){
+  const main=new THREE.Mesh(sphG,ENZ); main.scale.set(2.7,1.8,1.5); ENZG.add(main); ENZG.userData.m=[main];
+  [[-1.4,.9],[1.3,1.0],[-.4,-1.2],[1.1,-1.0]].forEach(p=>{const s=new THREE.Mesh(sphG,ENZ); s.scale.set(.95,.85,.9); s.position.set(p[0],p[1],.5); ENZG.add(s); ENZG.userData.m.push(s);});
+})();
 /* movers: two molecules crossfading while travelling */
 function mover(){const w=new THREE.Group(); w.userData.a=null; w.userData.b=null; g.add(w); w.visible=false; return w;}
 const MOV=[mover(),mover()];
@@ -343,7 +351,7 @@ L('6 × Дифосфоглицерин қышқылы',at(NODE.bpg,-1.6,-1.5),tr
 L('6 × Фосфоглицерин альдегиді',at(NODE.pgal,-1.6,-1.5),true);
 L('5 × Рибулозофосфат (ФГА, С₃)',at(NODE.rup,0,-1.8),true);
 L('1 × ФГА → глюкоза және басқа органикалық заттар',at(NODE.g3p,-1,-1.9),true);
-L('CO₂-ні байланыстыру',at(V3(-2,9.4,0)),true); L('РДФ карбоксилаза',at(V3(-2,7,0)));
+L('CO₂-ні байланыстыру',at(V3(-2,10.8,0)),true); L('РДФ карбоксилаза (РуБисКО)',at(V3(-2.4,5.9,0)),true);
 L('Кальвин циклі',at(V3(-1,1.5,0)),true);
 L('3 CO₂',()=>(SR.co2.s>.3)?V3(4,15.4,0):null,true);
 L(()=>step===2?'6 АТФ':'6 АТФ',()=>SR.atp2.s>.3?V3(17.6,1.8,0):null);
@@ -401,6 +409,7 @@ function frame(now){
     a.dots.forEach((d,i)=>{d.visible=on||step===0; if(d.visible) d.position.copy(a.cv.getPoint((T*.22+i/3)%1)).setZ(.2);});});
   Object.keys(nodeObj).forEach(k=>{const n=nodeObj[k], on=act.nd.indexOf(k)>=0; n.plate.visible=on; n.o.scale.setScalar(on?1+.05*Math.sin(T*5):1);});
   /* movers */
+  ENZG.userData.m.forEach(m=>m.material=(step===1)?ENZ_ON:ENZ); ENZG.scale.setScalar(step===1?1+.05*Math.sin(T*5):1);
   MOV.forEach(w=>w.visible=false);
   (SEG[step]||[]).forEach((s,i)=>{
     const w=MOV[i], f=(ph-s[3])/(s[4]-s[3]);
