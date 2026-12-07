@@ -101,6 +101,9 @@ h1{margin:0;font-family:var(--f-display);font-weight:600;font-size:clamp(26px,4.
 .prof .mini span.m{font-size:22px}
 .prof .mini small{color:var(--muted);font-size:13px}
 .prof button:focus-visible,.prof input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.prof .av{position:relative}
+.prof .av::after{content:"✎";position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-fg);font-size:12px;display:grid;place-items:center;border:2px solid var(--surface)}
+.prof .ah{display:inline-block;margin-top:8px;font-size:13.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:3px 12px}
 .ptoast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:50;max-width:min(92vw,420px);background:var(--fg);color:var(--bg);border-radius:14px;padding:11px 16px;font-size:14.5px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.25);text-align:center}
 </style>
 <div class="wrap">
@@ -163,6 +166,7 @@ function draw(m){
     var nxt=LV[i+1]; pm.appendChild(el('div','pl',(i+1)+'-деңгей · '+LV[i][1]+' · '+d.xp+' ұпай'+(nxt?' (келесіге '+(nxt[0]-d.xp)+')':'')));
     var bar=el('div','xpb'); var bi=el('i'); var lo=LV[i][0], hi=nxt?nxt[0]:lo+1; bi.style.width=(nxt?Math.round((d.xp-lo)/(hi-lo)*100):100)+'%'; bar.appendChild(bi); pm.appendChild(bar);
   }
+  var hint=el('div','ah','👆 Суретті басып, өз жануарыңды таңда'); hint.style.display=m.picker?'none':''; pm.appendChild(hint);
   h.appendChild(pm);
   if(d.name&&!m.edit){var eb=el('button','pbtn','Атын өзгерту'); eb.type='button'; eb.onclick=function(){m.edit=true;draw(m);}; h.appendChild(eb);}
   c.appendChild(h);
