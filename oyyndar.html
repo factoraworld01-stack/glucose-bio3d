@@ -67,6 +67,41 @@ h1{margin:0;font-family:var(--f-display);font-weight:600;font-size:clamp(26px,4.
 .card.soon{border-style:dashed;background:transparent;cursor:default}
 .card.soon:hover{border-color:var(--line);box-shadow:none}
 .card .em{font-size:30px;line-height:1}
+/*prof*/
+.prof{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:20px 0 0;min-width:0}
+.prof .ph{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.prof .av{flex:none;width:58px;height:58px;border-radius:18px;border:2px solid var(--line);background:var(--accent-soft);font-size:32px;line-height:1;display:grid;place-items:center;cursor:pointer;font-family:inherit;color:inherit;padding:0}
+.prof .av:hover{border-color:var(--accent)}
+.prof .pm{flex:1 1 220px;min-width:0}
+.prof .pn{font-family:var(--f-display);font-weight:500;font-size:clamp(17px,2.6vw,21px);line-height:1.25;overflow-wrap:anywhere}
+.prof .pl{color:var(--muted);font-size:14px;margin-top:2px}
+.prof .xpb{height:9px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;margin-top:8px;max-width:360px}
+.prof .xpb i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.prof .pbtn,.prof .pin{font:inherit;font-size:14px;font-weight:700;border-radius:10px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--fg);padding:7px 12px;cursor:pointer}
+.prof .pbtn:hover{border-color:var(--accent)}
+.prof .pin{font-weight:500;min-width:0;width:min(260px,100%);background:var(--surface)}
+.prof .pbtn.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.prof .pbtn.warn{border-color:var(--warn-line);background:var(--warn-bg)}
+.prof .row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.prof .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.prof .stats span{font-size:13px;font-weight:700;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:2px 11px}
+.prof .avs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.prof .avs button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--surface-2);font-size:24px;cursor:pointer;padding:0}
+.prof .avs button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.prof h3.bh{margin:16px 0 8px;font-family:var(--f-display);font-weight:500;font-size:16px}
+.prof .bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;list-style:none;margin:0;padding:0}
+.prof .bd{display:flex;flex-direction:column;gap:2px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface-2);min-width:0}
+.prof .bd .be{font-size:28px;line-height:1.1}
+.prof .bd b{font-size:14px;line-height:1.25}
+.prof .bd small{color:var(--muted);font-size:12.5px;line-height:1.35}
+.prof .bd.on{border-color:var(--sun);background:var(--sun-soft)}
+.prof .bd.off{opacity:.62}
+.prof .bd.off .be{filter:grayscale(1)}
+.prof .mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.prof .mini span.m{font-size:22px}
+.prof .mini small{color:var(--muted);font-size:13px}
+.prof button:focus-visible,.prof input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ptoast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:50;max-width:min(92vw,420px);background:var(--fg);color:var(--bg);border-radius:14px;padding:11px 16px;font-size:14.5px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.25);text-align:center}
 </style>
 <div class="wrap">
   <div class="top">
@@ -75,6 +110,7 @@ h1{margin:0;font-family:var(--f-display);font-weight:600;font-size:clamp(26px,4.
   </div>
   <h1>Ойындар</h1>
   <p class="lede">Биологияны ойнап үйреніңіз. Бөлімді таңдаңыз.</p>
+  <div id="prof" aria-label="Профиль"></div>
   <ul class="cards2">
     <li><a class="card" href="bekitu.html">
       <span class="em" aria-hidden="true">📝</span>
@@ -88,4 +124,81 @@ h1{margin:0;font-family:var(--f-display);font-weight:600;font-size:clamp(26px,4.
       <p>Мұнда жаңа ойындар қосылып отырады.</p></div></li>
   </ul>
 </div>
+<script>
+(function(){
+var K='bio:prof', mem=null, mounts=[];
+var AVS=['🦉','🦊','🐼','🐸','🦋','🐝','🐬','🦄'];
+var LV=[[0,'Дән'],[15,'Көшет'],[40,'Өркен'],[80,'Бұтақ'],[140,'Жапырақ'],[220,'Гүл'],[330,'Жеміс']];
+var TOPICS=7;
+var BADGES=[
+ {id:'first',e:'🌱',n:'Алғашқы қадам',h:'Бірінші ойынды аяқта',t:function(d){return d.plays>=1;}},
+ {id:'perfect',e:'💯',n:'Мінсіз',h:'Бір ойыннан 100% ал',t:function(d){return d.perfect>=1;}},
+ {id:'five',e:'🔥',n:'Бес мінсіз',h:'Барлығы 5 рет 100% ал',t:function(d){return d.perfect>=5;}},
+ {id:'all3',e:'🧩',n:'Үш ойын',h:'Викторина, сәйкестендіру және ретімен қоюды ойна',t:function(d){return !!(d.g.q&&d.g.m&&d.g.o);}},
+ {id:'ten',e:'🏅',n:'Белсенді',h:'10 ойын аяқта',t:function(d){return d.plays>=10;}},
+ {id:'days',e:'📅',n:'Тұрақты',h:'Үш түрлі күні ойна',t:function(d){return Object.keys(d.days).length>=3;}},
+ {id:'wide',e:'🧬',n:'Жан-жақты',h:'Үш түрлі тақырыптан 100% ал',t:function(d){return Object.keys(d.tpp).length>=3;}},
+ {id:'explorer',e:'🔭',n:'Зерттеуші',h:'Барлық '+TOPICS+' тақырыпты ойна',t:function(d){return Object.keys(d.tp).length>=TOPICS;}},
+ {id:'exact',e:'🎯',n:'Дәлдік',h:'Сәйкестендіруді қатесіз өт',t:function(d){return !!d.mp;}}
+];
+function blank(){return {name:'',av:AVS[0],xp:0,plays:0,perfect:0,g:{},tp:{},tpp:{},days:{},badges:{},mp:0};}
+function load(){var d=null;try{var s=localStorage.getItem(K); if(s) d=JSON.parse(s);}catch(e){} if(!d) d=mem; if(!d) return blank();
+  var b=blank(); for(var k in b) if(!(k in d)) d[k]=b[k]; return d;}
+function save(d){mem=d; try{localStorage.setItem(K,JSON.stringify(d));}catch(e){}}
+function lvl(xp){var i=0; for(var k=0;k<LV.length;k++) if(xp>=LV[k][0]) i=k; return i;}
+function el(t,c,x){var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e;}
+function today(){var n=new Date(); return n.getFullYear()+'-'+(n.getMonth()+1)+'-'+n.getDate();}
+function toast(t){var o=document.querySelector('.ptoast'); if(o) o.remove(); var e=el('div','ptoast',t); e.setAttribute('role','status'); document.body.appendChild(e); setTimeout(function(){e.remove();},4500);}
+function draw(m){
+  var d=load(), c=m.box, i=lvl(d.xp), full=m.full; c.textContent='';
+  var h=el('div','ph'); var av=el('button','av',d.av); av.type='button'; av.setAttribute('aria-label','Аватарды таңдау'); h.appendChild(av);
+  var pm=el('div','pm');
+  if(m.edit||!d.name){
+    var inp=el('input','pin'); inp.type='text'; inp.maxLength=24; inp.placeholder='Атыңызды жазыңыз'; inp.value=d.name; inp.setAttribute('aria-label','Аты'); pm.appendChild(inp);
+    var r=el('div','row2'); var ok=el('button','pbtn pri','Сақтау'); ok.type='button';
+    function go(){var v=inp.value.trim(); if(!v){inp.focus();return;} var x=load(); x.name=v; save(x); m.edit=false; refresh();}
+    ok.onclick=go; inp.onkeydown=function(e){if(e.key==='Enter') go();}; r.appendChild(ok); pm.appendChild(r);
+  } else {
+    pm.appendChild(el('div','pn',d.name));
+    var nxt=LV[i+1]; pm.appendChild(el('div','pl',(i+1)+'-деңгей · '+LV[i][1]+' · '+d.xp+' ұпай'+(nxt?' (келесіге '+(nxt[0]-d.xp)+')':'')));
+    var bar=el('div','xpb'); var bi=el('i'); var lo=LV[i][0], hi=nxt?nxt[0]:lo+1; bi.style.width=(nxt?Math.round((d.xp-lo)/(hi-lo)*100):100)+'%'; bar.appendChild(bi); pm.appendChild(bar);
+  }
+  h.appendChild(pm);
+  if(d.name&&!m.edit){var eb=el('button','pbtn','Атын өзгерту'); eb.type='button'; eb.onclick=function(){m.edit=true;draw(m);}; h.appendChild(eb);}
+  c.appendChild(h);
+  av.onclick=function(){m.picker=!m.picker; draw(m);};
+  if(m.picker){var ps=el('div','avs'); AVS.forEach(function(a){var b=el('button','',a); b.type='button'; b.setAttribute('aria-pressed',String(a===d.av)); b.setAttribute('aria-label','Аватар '+a); b.onclick=function(){var x=load(); x.av=a; save(x); m.picker=false; refresh();}; ps.appendChild(b);}); c.appendChild(ps);}
+  var got=BADGES.filter(function(b){return d.badges[b.id];});
+  if(full){
+    var st=el('div','stats'); [d.plays+' ойын','100%: '+d.perfect+' рет',Object.keys(d.days).length+' күн ойнады',got.length+' / '+BADGES.length+' награда'].forEach(function(t){st.appendChild(el('span','',t));}); c.appendChild(st);
+    c.appendChild(el('h3','bh','Марапаттар'));
+    var ul=el('ul','bg'); BADGES.forEach(function(b){var on=!!d.badges[b.id]; var li=el('li','bd '+(on?'on':'off')); li.appendChild(el('span','be',on?b.e:'🔒')); li.appendChild(el('b','',b.n)); li.appendChild(el('small','',b.h)); ul.appendChild(li);}); c.appendChild(ul);
+    var rr=el('div','row2'); var rb=el('button','pbtn'+(m.rs?' warn':''),m.rs?'Растау: бәрі өшеді':'Профильді тазалау'); rb.type='button';
+    rb.onclick=function(){ if(!m.rs){m.rs=true; draw(m); return;} save(blank()); m.rs=false; m.edit=false; refresh(); }; rr.appendChild(rb);
+    if(m.rs){var cb=el('button','pbtn','Болдырмау'); cb.type='button'; cb.onclick=function(){m.rs=false;draw(m);}; rr.appendChild(cb);} c.appendChild(rr);
+    c.appendChild(el('p','pl','Профиль осы құрылғыдағы браузерде сақталады. Басқа құрылғыда немесе басқа браузерде жаңадан басталады.'));
+  } else {
+    var mi=el('div','mini'); got.forEach(function(b){var s=el('span','m',b.e); s.title=b.n; s.setAttribute('aria-label',b.n); mi.appendChild(s);});
+    mi.appendChild(el('small','',got.length+' / '+BADGES.length+' награда · '+d.plays+' ойын')); c.appendChild(mi);
+  }
+}
+function refresh(){mounts.forEach(draw);}
+window.Prof={
+  mount:function(box,full){var m={box:box,full:full,edit:false,picker:false,rs:false}; box.classList.add('prof'); mounts.push(m); draw(m);},
+  record:function(game,topic,pct){
+    var d=load(), before=lvl(d.xp), gain=2+Math.round(pct/10)+(pct===100?5:0);
+    d.xp+=gain; d.plays++; d.g[game]=(d.g[game]||0)+1; d.days[today()]=1;
+    if(pct===100) d.perfect++;
+    if(topic!=='all'){d.tp[topic]=1; if(pct===100) d.tpp[topic]=1;}
+    if(game==='m'&&pct===100) d.mp=1;
+    var nb=[]; BADGES.forEach(function(b){ if(!d.badges[b.id]&&b.t(d)){d.badges[b.id]=today(); nb.push(b);} });
+    save(d); refresh();
+    var t='+'+gain+' ұпай'; if(lvl(d.xp)>before) t+=' · 🎉 '+(lvl(d.xp)+1)+'-деңгей: '+LV[lvl(d.xp)][1]+'!';
+    nb.forEach(function(b){t+=' · '+b.e+' '+b.n;}); toast(t);
+  }
+};
+})();
+
+Prof.mount(document.getElementById("prof"),true);
+</script>
 </body></html>
