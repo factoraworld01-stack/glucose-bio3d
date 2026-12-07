@@ -90,7 +90,7 @@ ol.steps button:focus-visible{outline:2px solid var(--accent);outline-offset:2px
   <header>
     <nav class="sitenav" aria-label="Сайт бөлімдері"><a href="index.html">← Басты бет</a></nav>
     <h1>Кальвин циклі</h1>
-    <p class="sub">Фотосинтездің қараңғы кезеңі: CO₂ глюкозаның бастамасы — ФГА-ға айналады. Төрт сатыны (1–4) басып, молекулалардың өзгерісін көріңіз.</p>
+    <p class="sub">Фотосинтездің қараңғы кезеңі: CO₂ глюкозаның бастамасы — ФГА-ға айналады. Бес сатыны (1–5) басып, молекулалардың өзгерісін көріңіз; жылдамдықты 0,5×, 1×, 1,5× арқылы өзгертіңіз.</p>
   </header>
   <main class="grid">
     <section class="stagecard">
@@ -103,6 +103,14 @@ ol.steps button:focus-visible{outline:2px solid var(--accent);outline-offset:2px
         <div class="trow">
           <span class="tlabel">Сатылар</span>
           <div class="seg" id="stepBtns" role="group" aria-label="Кальвин циклінің сатылары"></div>
+        </div>
+        <div class="trow">
+          <span class="tlabel">Жылдамдық</span>
+          <div class="seg" id="spd" role="group" aria-label="Анимация жылдамдығы">
+            <button class="btn" type="button" data-v="0.5" aria-pressed="false">0,5×</button>
+            <button class="btn" type="button" data-v="1" aria-pressed="true">1×</button>
+            <button class="btn" type="button" data-v="1.5" aria-pressed="false">1,5×</button>
+          </div>
         </div>
         <div class="trow">
           <button class="btn" id="prev" type="button" aria-label="Алдыңғы саты">◀</button>
@@ -123,10 +131,10 @@ ol.steps button:focus-visible{outline:2px solid var(--accent);outline-offset:2px
       <ol class="steps" id="stepList"></ol>
       <h3>Белгілер</h3>
       <div class="legend">
-        <span><i class="sw" style="background:#9aa7a3"></i>Көміртек (С)</span>
+        <span><i class="sw" style="background:#4a5560"></i>Көміртек (С)</span>
         <span><i class="sw" style="background:#4fe08a"></i>CO₂-ден келген С</span>
         <span><i class="sw" style="background:#ff5a5a"></i>Оттегі (О)</span>
-        <span><i class="sw" style="background:#a77bf0"></i>Фосфат (Ф)</span>
+        <span><i class="sw" style="background:#f0d95a"></i>Фосфат (Ф)</span>
         <span><i class="sw" style="background:#ffffff"></i>Сутек (Н)</span>
         <span><i class="sw" style="background:#3fbf78"></i>АТФ</span>
         <span><i class="sw" style="background:#ff9c52"></i>НАДФ·Н₂</span>
@@ -178,8 +186,8 @@ scene.add(new THREE.AmbientLight(0xffffff,.8));
 const key=new THREE.DirectionalLight(0xffffff,.9); key.position.set(6,10,14); scene.add(key);
 const rim=new THREE.DirectionalLight(0x9fe8d6,.35); rim.position.set(-8,-4,-8); scene.add(rim);
 const root=new THREE.Group(); scene.add(root);
-const g=new THREE.Group(); root.add(g); g.position.x=0;
-let zoom=1, content={w:36,h:27};
+const g=new THREE.Group(); root.add(g); g.position.set(-1.2,.5,0);
+let zoom=1, content={w:44,h:35};
 function fit(){const w=stage.clientWidth,h=stage.clientHeight; if(!w||!h) return; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); place();}
 const pan={x:0,y:0}; let panK=.05;
 function place(){
@@ -222,119 +230,153 @@ function addLabel(tab,text,get,o){
 }
 
 
-/* ======================= Calvin cycle model ======================= */
+/* ======================= Calvin cycle (diagram style) ======================= */
 const MSN1=std(0xff9c52), MSN2=std(0x9fb4d6);
-const CG=std(0x9aa7a3), CN=std(0x4fe08a,{emissive:0x144d28}), OR=std(0xff5a5a), PP=std(0xa77bf0), HH=std(0xffffff);
-function mol(n,newC,opt){
-  opt=opt||{}; const w=new THREE.Group(), gr=new THREE.Group(); gr.scale.setScalar(opt.sc||.62); w.add(gr);
-  const pts=[]; for(let i=0;i<n;i++) pts.push(V3((i-(n-1)/2)*.95,(i%2?.28:-.28),0));
-  pts.forEach((p,i)=>{const b=addBall(gr,i===newC?CN:CG,.36,p.x,p.y,0);});
-  for(let i=0;i<n-1;i++) setRod(mkRod(gr,M.bond,.07),pts[i],pts[i+1]);
-  const sub=(i,mat,r,dx,dy)=>{const p=pts[i].clone().add(V3(dx,dy,0)); addBall(gr,mat,r,p.x,p.y,0); setRod(mkRod(gr,M.bond,.06),pts[i],p);};
-  if(opt.kind==='rubp'){ sub(1,OR,.27,0,.95); sub(2,OR,.27,0,-.95); sub(3,OR,.27,0,.95); sub(0,PP,.3,-.9,-.35); sub(4,PP,.3,.9,-.35); }
-  if(opt.kind==='c6'){ sub(1,OR,.27,0,.95); sub(2,OR,.27,0,-.95); sub(0,OR,.25,-.8,.5); sub(0,OR,.25,-.8,-.7); sub(5,PP,.3,.9,-.35); sub(0,PP,.3,-.9,0.1); }
-  if(opt.kind==='pga'){ sub(0,OR,.27,-.8,.55); sub(0,OR,.27,-.8,-.65); sub(2,PP,.3,.9,-.3); }
-  if(opt.kind==='pgal'){ sub(0,OR,.27,-.8,.5); sub(0,HH,.18,-.7,-.6); sub(2,PP,.3,.9,-.3); }
+const CG=std(0x4a5560), CN=std(0x4fe08a,{emissive:0x144d28}), OR=std(0xff5a5a), PP=std(0xf0d95a), HH=std(0xffffff);
+function mol(spec,sc){
+  const w=new THREE.Group(), gr=new THREE.Group(); gr.scale.setScalar(sc||.85); w.add(gr);
+  const n=spec.n, pts=[]; for(let i=0;i<n;i++) pts.push(V3((i-(n-1)/2)*1.0,0,0));
+  pts.forEach((p,i)=>addBall(gr,(spec.g===i)?CN:CG,.4,p.x,p.y,0));
+  for(let i=0;i<n-1;i++) setRod(mkRod(gr,M.bond,.08),pts[i],pts[i+1]);
+  const sub=(i,mat,r,dx,dy)=>{const p=pts[i].clone().add(V3(dx,dy,0)); addBall(gr,mat,r,p.x,p.y,0); setRod(mkRod(gr,M.bond,.07),pts[i],p);};
+  (spec.p||[]).forEach(e=>{ sub(e[0]==='L'?0:n-1,PP,.34,e[0]==='L'?-.95:.95,0); });
+  (spec.o||[]).forEach(e=>sub(e[0],e[1]?HH:OR,e[1]?.2:.3,e[2],e[3]));
+  if(spec.top){ const p=pts[1].clone().add(V3(0,1.05,0)); addBall(gr,CN,.4,p.x,p.y,0); setRod(mkRod(gr,M.bond,.08),pts[1],p); }
   return w;
 }
+const K={
+ rubp:{n:5,p:['L','R'],o:[[2,0,0,.85]]},
+ c6:{n:5,p:['L','R'],top:true},
+ pga:{n:3,g:0,p:['R'],o:[[0,0,-.7,.7],[0,0,-.7,-.7]]},
+ bpg:{n:3,g:0,p:['L','R'],o:[[0,0,0,.8]]},
+ pgal:{n:3,g:0,p:['R'],o:[[0,0,-.7,.7],[0,1,-.6,-.7]]}
+};
+const mk=(k,sc)=>mol(K[k],sc);
 function glucose(){
   const w=new THREE.Group(), gr=new THREE.Group(); gr.scale.setScalar(.7); w.add(gr);
   const pts=[]; for(let i=0;i<6;i++){const a=i*Math.PI/3; pts.push(V3(Math.cos(a)*1.1,Math.sin(a)*1.1,0));}
-  pts.forEach((p,i)=>{ if(i===3){addBall(gr,OR,.34,p.x,p.y,0);} else addBall(gr,(i===0||i===1)?CN:CG,.34,p.x,p.y,0);});
-  for(let i=0;i<6;i++) setRod(mkRod(gr,M.bond,.07),pts[i],pts[(i+1)%6]);
+  pts.forEach((p,i)=>addBall(gr,i===3?OR:CG,.36,p.x,p.y,0));
+  for(let i=0;i<6;i++) setRod(mkRod(gr,M.bond,.08),pts[i],pts[(i+1)%6]);
   return w;
 }
-const CY=-2.5, R=9.1;
-const A0=V3(0,6.6,0);
-const AP=[V3(-3.1,6.6,0),V3(0,6.6,0),V3(3.1,6.6,0)];
-const BP6=[],CP6=[];
-for(let i=0;i<6;i++){const col=i%2, row=(i/2)|0; BP6.push(V3(8.2+col*2.5,-1.6-row*1.9,0)); CP6.push(V3(-8.2-col*2.5,-1.6-row*1.9,0));}
-const EXIT=V3(-14,2.4,0), GLU=V3(-14,6.0,0);
-/* arcs */
-function arc(a0,a1,col){
-  const pts=[]; for(let i=0;i<=40;i++){const a=(a0+(a1-a0)*i/40)*Math.PI/180; pts.push(V3(Math.cos(a)*R,CY+Math.sin(a)*R,-.8));}
-  const cv=new THREE.CatmullRomCurve3(pts); const m=glass(col,.5);
-  g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,60,.16,8,false),m));
-  const e=pts[40], d=pts[40].clone().sub(pts[38]).normalize();
-  const cone=new THREE.Mesh(new THREE.ConeGeometry(.5,1.1,16),m); cone.position.copy(e); cone.quaternion.setFromUnitVectors(UP,d); g.add(cone);
+const NODE={rubp:V3(-9,8,0),c6:V3(4,8,0),pga:V3(11,3,0),bpg:V3(11,-3,0),pgal:V3(11,-9,0),g3p:V3(11,-14.4,0),rup:V3(-9,-6,0)};
+const nodeObj={};
+function plate(p,w,h){const m=new THREE.Mesh(sphG,glass(0xffe65c,.16)); m.position.set(p.x,p.y-.4,-1.4); m.scale.set(w,h,.3); m.visible=false; g.add(m); return m;}
+const NK={rubp:'rubp',c6:'c6',pga:'pga',bpg:'bpg',pgal:'pgal',g3p:'pgal',rup:'pgal'};
+Object.keys(NODE).forEach(k=>{
+  const o=mk(NK[k],.85); o.position.copy(NODE[k]); g.add(o);
+  nodeObj[k]={o:o,plate:plate(NODE[k],k==='rubp'||k==='c6'?4.4:3.4,2.2)};
+});
+/* green box behind the product like in the textbook */
+(function(){const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),std(0x2f8f5a,{transparent:true,opacity:.35,depthWrite:false})); m.position.set(11,-14.6,-1.2); m.scale.set(6.4,2.8,.3); g.add(m);})();
+/* arrows */
+const AR=[];
+const IDLE=std(0x7fb2e0,{transparent:true,opacity:.7}), HOT=std(0xffa63d);
+function arrow(pts){
+  const P=pts.map(p=>V3(p[0],p[1],-.6)), cv=new THREE.CatmullRomCurve3(P);
+  const tube=new THREE.Mesh(new THREE.TubeGeometry(cv,50,.28,8,false),IDLE); g.add(tube);
+  const e=cv.getPoint(1), d=cv.getTangent(1).normalize();
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(.75,1.4,16),IDLE); cone.position.copy(e.clone().add(d.clone().multiplyScalar(.2))); cone.quaternion.setFromUnitVectors(UP,d); g.add(cone);
+  const dots=[]; for(let i=0;i<3;i++){const b=new THREE.Mesh(sphG,MSD); b.scale.setScalar(.26); b.position.z=.2; b.visible=false; g.add(b); dots.push(b);}
+  const a={cv:cv,tube:tube,cone:cone,dots:dots,on:false}; AR.push(a); return a;
 }
-arc(78,2,0xffa63d); arc(-14,-166,0xffa63d); arc(194,102,0xffa63d);
-const RUBP=[],C6=[],CO2A=[],PGA=[],PGAL=[],ATPS=[],NADS=[];
-for(let i=0;i<3;i++){
-  RUBP.push(actor(g,mol(5,-1,{kind:'rubp'}),AP[i]));
-  C6.push(actor(g,mol(6,0,{kind:'c6'}),AP[i]));
-  CO2A.push(actor(g,co2(),V3(AP[i].x+6,11,0)));
+const MSD=new THREE.MeshBasicMaterial({color:0xfff2a0});
+const a1=arrow([[-5.6,8],[-2,8],[0.8,8]]);
+const a2=arrow([[7,7.4],[10.4,6.4],[11,5]]);
+const a3=arrow([[11,1.2],[11,0],[11,-.9]]);
+const a4=arrow([[11,-5.2],[11,-6],[11,-6.8]]);
+const a5=arrow([[8.4,-10.6],[3,-12.4],[-5,-11.4],[-9,-8.4]]);
+const a6=arrow([[11,-11.2],[11,-12.1],[11,-12.7]]);
+const a7=arrow([[-9,-3.6],[-9,0.5],[-9,4.8]]);
+/* movers: two molecules crossfading while travelling */
+function mover(){const w=new THREE.Group(); w.userData.a=null; w.userData.b=null; g.add(w); w.visible=false; return w;}
+const MOV=[mover(),mover()];
+function setMover(w,src,dst){
+  w.clear();
+  const A=mk(src,.85), B=mk(dst,.85); w.add(A); w.add(B); w.userData.a=A; w.userData.b=B;
 }
-for(let i=0;i<6;i++){
-  PGA.push(actor(g,mol(3,i%2?-1:0,{kind:'pga'}),BP6[i]));
-  PGAL.push(actor(g,mol(3,i%2?-1:0,{kind:'pgal'}),CP6[i]));
-}
-for(let i=0;i<6;i++){
-  const a=atp(); const w=new THREE.Group(); a.scale.setScalar(.38); a.position.x=-.42; w.add(a); w.userData.p3=a.userData.p3;
-  ATPS.push(actor(g,w,V3(-5.5+(i%3)*2.2,.6-((i/3)|0)*1.5,0)));
-  const nb=new THREE.Group(); const nm=addBall(nb,MSN1,.5,0,0); nb.userData.m=nm; addBall(nb,M.H,.2,.45,.35); addBall(nb,M.H,.2,-.45,.35);
-  NADS.push(actor(g,nb,V3(2.2+(i%3)*2.0,.6-((i/3)|0)*1.5,0)));
-}
-const GL=actor(g,glucose(),GLU);
+/* side reagents */
+function adp(){const w=new THREE.Group(); const a=atp(); a.scale.setScalar(.4); a.position.x=-.4; a.userData.p3.visible=false; w.add(a); return w;}
+function atpG(){const w=new THREE.Group(); const a=atp(); a.scale.setScalar(.4); a.position.x=-.4; w.add(a); return w;}
+function nadph(mat){const w=new THREE.Group(); addBall(w,mat,.5,0,0); addBall(w,M.H,.2,.45,.35); addBall(w,M.H,.2,-.45,.35); return w;}
+function pi(){const w=new THREE.Group(); addBall(w,PP,.36,0,0); return w;}
+const SR={
+ atp2:actor(g,atpG(),V3(15.6,1.8,0)), adp2:actor(g,adp(),V3(15.6,-.2,0)),
+ nph:actor(g,nadph(MSN1),V3(15.6,-4.2,0)), nad:actor(g,nadph(MSN2),V3(15.6,-6.0,0)), pi3:actor(g,pi(),V3(18.6,-6.0,0)),
+ atp5:actor(g,atpG(),V3(-14.8,.6,0)), adp5:actor(g,adp(),V3(-14.8,-1.4,0)), pi5a:actor(g,pi(),V3(-12.8,-1.4,0)), pi5b:actor(g,pi(),V3(-11.8,-1.4,0)),
+ co2:actor(g,co2(),V3(4,14,0)), glu:actor(g,glucose(),V3(17,-14.4,0))
+};
 
 /* ======================= content ======================= */
 const STEPS=[
  {t:'Жалпы сипаттама',s:'Кальвин циклі (фотосинтездің қараңғы кезеңі) хлоропластың стромасында жүреді: CO₂ органикалық затқа айналады.',
-  d:'Жарық кезеңінде түзілген АТФ пен НАДФ·Н₂ осында энергия мен сутек көзі болады. Цикл үш кезеңнен тұрады: 1) CO₂ байлану (карбоксилдену), 2) ФГК-ның ФГА-ға тотықсыздануы, 3) РуБФ-ның қайта түзілуі (регенерация). Модельде 3 CO₂ молекуласы байланған бір толық айналым көрсетілген: бұл кезде 1 ФГА молекуласы пайда болады. Жасыл шар — CO₂-ден келген жаңа көміртек атомы. Санды (1–4) басып, молекулалардың қалай өзгеретінін көріңіз.',
-  f:['Орны: хлоропласт стромасы','Қажет: CO₂, АТФ, НАДФ·Н₂','Негізгі фермент: РуБисКО','Өнім: ФГА (глюкозаның бастамасы)']},
- {t:'CO₂ байлану (карбоксилдену)',s:'РуБисКО ферменті әр РуБФ молекуласына (С₅) бір CO₂ молекуласын қосады; пайда болған тұрақсыз С₆ молекуласы бірден екі ФГК (С₃) молекуласына ыдырайды.',
-  d:'Цикл басында 3 молекула рибулозо-1,5-бисфосфат (РуБФ, 5 көміртекті, екі фосфат тобы бар) тұрады. Оларға 3 CO₂ қосылады. Әр РуБФ + CO₂ → тұрақсыз 6 көміртекті қосылыс → 2 молекула 3-фосфоглицерин қышқылы (ФГК). Барлығы 6 ФГК түзіледі. Көміртек атомдарының саны сақталады: 3×5 + 3×1 = 18 = 6×3.',
-  f:['3 РуБФ (С₅) + 3 CO₂','Фермент: РуБисКО','Аралық зат: тұрақсыз С₆','Нәтиже: 6 ФГК (С₃)']},
- {t:'ФГК-ның ФГА-ға тотықсыздануы',s:'Әр ФГК жарық кезеңінің АТФ энергиясын және НАДФ·Н₂ сутегін алып, ФГА-ға (фосфоглицерин альдегиді, С₃) тотықсызданады.',
-  d:'6 ФГК молекуласының тотықсыздануына 6 АТФ және 6 НАДФ·Н₂ жұмсалады. АТФ фосфат тобын беріп, АДФ-ке айналады, ал НАДФ·Н₂ сутегін беріп, НАДФ⁺-ке айналады (олар жарық кезеңіне қайта оралады). Молекулада карбоксил тобының (екі оттегі) орнына альдегид тобы пайда болады: ФГК карбон қышқылынан ФГА альдегидіне өзгереді. Нәтижесінде 6 ФГА (С₃) түзіледі.',
-  f:['6 ФГК + 6 АТФ + 6 НАДФ·Н₂','→ 6 ФГА + 6 АДФ + 6 НАДФ⁺','Қышқыл → альдегид (тотықсыздану)','Көміртек саны өзгермейді: 6×3 = 18']},
- {t:'Өнімнің циклден шығуы',s:'Әр 3 CO₂ байланғанда түзілген 6 ФГА-ның біреуі циклден шығады, қалған 5-еуі циклде қала береді.',
-  d:'Циклден шыққан ФГА — фотосинтездің алғашқы өнімі (3 көміртекті қант). Екі ФГА қосылып, глюкоза (С₆Н₁₂О₆) түзеді, яғни 1 глюкоза үшін цикл 6 рет айналады. Глюкозадан крахмал, сахароза, целлюлоза және басқа заттар синтезделеді. Қалған 5 ФГА (5×3 = 15 көміртек) РуБФ-ны қалпына келтіруге жұмсалады.',
-  f:['6 ФГА: 1 шығады, 5 қалады','Шыққан ФГА → глюкоза, крахмал, т.б.','1 глюкоза = 2 ФГА (6 айналым)','Қалған 15 С → келесі кезең']},
- {t:'РуБФ регенерациясы',s:'Қалған 5 ФГА (15 С) 3 АТФ энергиясын жұмсап, 3 РуБФ молекуласына (15 С) айналады да, цикл тұйықталады.',
-  d:'Ұсақ қанттар өзара қайта құрылып, 3 молекула РуБФ (С₅) түзіледі. Бұл кезеңге 3 АТФ жұмсалады. РуБФ қайтадан жаңа CO₂-ні байлауға дайын. Бір айналымның қорытындысы: 3 CO₂ + 9 АТФ + 6 НАДФ·Н₂ → 1 ФГА + 9 АДФ + 8 Ф + 6 НАДФ⁺ (9 АТФ = 6 + 3).',
-  f:['5 ФГА (С₃) → 3 РуБФ (С₅)','Жұмсалады: 3 АТФ','Көміртек: 5×3 = 3×5 = 15','Цикл қайта басталады']}
+  d:'Жарық кезеңінде түзілген АТФ пен НАДФ·Н₂ осында энергия мен сутек көзі болады. Модельде 3 CO₂ молекуласы байланатын бір толық айналым көрсетілген, схемадағы сияқты әр қосылыстың алдында молекула саны тұр. Көміртек атомы — қара шар, фосфат тобы — сары шар, жасыл шар — CO₂-ден келген жаңа көміртек. Көк үлкен көрсеткілер циклдің бағытын көрсетеді. Санды (1–5) басып, әр сатыны көріңіз; жылдамдықты 0,5×, 1×, 1,5× батырмаларымен өзгертуге болады.',
+  f:['Орны: хлоропласт стромасы','Қажет: CO₂, АТФ, НАДФ·Н₂','Фермент: РДФ карбоксилаза (РуБисКО)','Өнім: ФГА (глюкозаның бастамасы)']},
+ {t:'CO₂ байлану (карбоксилдену)',s:'РДФ карбоксилаза (РуБисКО) ферменті әр рибулозодифосфатқа (С₅) бір CO₂ қосады; пайда болған тұрақсыз С₆ молекуласы бірден екі фосфоглицерин қышқылына (С₃) ыдырайды.',
+  d:'Цикл басында 3 молекула рибулозодифосфат (РДФ, 5 көміртекті, екі фосфат тобы бар) тұрады. Оларға 3 CO₂ қосылады: үстіндегі жасыл шар — жаңа көміртек. Әр РДФ + CO₂ → тұрақсыз 6 көміртекті қосылыс → 2 молекула фосфоглицерин қышқылы (ФГК). Барлығы 6 ФГК түзіледі. Көміртек атомдарының саны сақталады: 3×5 + 3×1 = 18 = 6×3.',
+  f:['3 РДФ (С₅) + 3 CO₂ → 3 тұрақсыз С₆','3 С₆ → 6 ФГК (С₃)','Фермент: РДФ карбоксилаза','Көміртек: 18 = 18']},
+ {t:'ФГК-ның фосфорлануы (АТФ)',s:'6 фосфоглицерин қышқылына 6 АТФ-тың фосфат тобы қосылып, 6 дифосфоглицерин қышқылы түзіледі; АТФ АДФ-ке айналады.',
+  d:'АТФ өз энергиясын (фосфат тобын) беріп, АДФ-ке айналады. ФГК молекуласына екінші фосфат тобы жалғанады, сондықтан молекула «дифосфоглицерин қышқылы» болады: оның екі шетінде де фосфат бар. Бұл қосылыс энергияға бай және келесі сатыда тотықсыздануға дайын.',
+  f:['6 ФГК + 6 АТФ','→ 6 дифосфоглицерин қышқылы + 6 АДФ','Молекулаға екінші фосфат жалғанады','Көміртек саны өзгермейді: 6×3 = 18']},
+ {t:'Тотықсыздану (НАДФ·Н₂)',s:'6 дифосфоглицерин қышқылы 6 НАДФ·Н₂ сутегін қосып алып, 6 фосфоглицерин альдегидіне (ФГА) тотықсызданады.',
+  d:'НАДФ·Н₂ сутегін беріп, НАДФ⁺-ке айналады (ол жарық кезеңіне оралады). Молекуладан бір фосфат тобы бөлінеді (6 Ф), ал карбоксил тобы альдегид тобына өзгереді: қышқыл → альдегид. Нәтижесінде 6 ФГА (С₃) түзіледі — бұл үш көміртекті қант.',
+  f:['6 дифосфоглицерин қышқылы + 6 НАДФ·Н₂','→ 6 ФГА + 6 НАДФ⁺ + 6 Ф','Қышқыл → альдегид (тотықсыздану)','Көміртек: 6×3 = 18']},
+ {t:'Өнімнің циклден шығуы',s:'6 ФГА-ның біреуі циклден шығады (глюкоза және басқа органикалық заттар түзіледі), қалған 5-еуі циклде қалады.',
+  d:'Циклден шыққан ФГА — фотосинтездің алғашқы өнімі. Екі ФГА қосылып глюкоза (С₆Н₁₂О₆) түзеді, яғни 1 глюкоза үшін цикл 6 рет айналады. Глюкозадан крахмал, сахароза, целлюлоза және басқа заттар синтезделеді. Қалған 5 ФГА (5×3 = 15 көміртек) РДФ-ны қалпына келтіруге жұмсалады.',
+  f:['6 ФГА: 1 шығады, 5 қалады','Шыққан ФГА → глюкоза, крахмал, т.б.','1 глюкоза = 2 ФГА (6 айналым)','Қалған 15 С → келесі саты']},
+ {t:'РДФ регенерациясы',s:'5 фосфоглицерин альдегиді (15 С) 3 АТФ энергиясын жұмсап, 3 рибулозодифосфатқа (15 С) айналады да, цикл тұйықталады.',
+  d:'Ұсақ қанттар өзара қайта құрылып, 3 молекула рибулозодифосфат (С₅) түзіледі. Бұл кезеңге 3 АТФ жұмсалады (3 АДФ және 2 бос фосфат бөлінеді). РДФ қайтадан жаңа CO₂-ді байлауға дайын. Бір айналымның қорытындысы: 3 CO₂ + 9 АТФ + 6 НАДФ·Н₂ → 1 ФГА + 9 АДФ + 8 Ф + 6 НАДФ⁺.',
+  f:['5 ФГА (С₃) + 3 АТФ → 3 РДФ (С₅)','+ 3 АДФ + 2 Ф','Көміртек: 5×3 = 3×5 = 15','Цикл қайта басталады']}
 ];
-const LEDGER=['3CO₂ + 9АТФ + 6НАДФ·Н₂ → 1 ФГА + 9АДФ + 8Ф + 6НАДФ⁺','С: 3×5 (РуБФ) + 3×1 (CO₂) = 18 → 6×3 (ФГК)','6 ФГК → 6 ФГА · 6 АТФ және 6 НАДФ·Н₂ жұмсалды','6 ФГА: 1 циклден шықты, 5 қалды (15 С)','5 ФГА (15 С) → 3 РуБФ (15 С) · 3 АТФ'];
-let step=0, playing=false, playT=0, stepT=performance.now()/1000;
+const LEDGER=['3CO₂ + 9АТФ + 6НАДФ·Н₂ → 1 ФГА + 9АДФ + 8Ф + 6НАДФ⁺','С: 3×5 (РДФ) + 3×1 (CO₂) = 18 → 6×3 (ФГК)','6 ФГК + 6 АТФ → 6 дифосфоглицерин қышқылы + 6 АДФ','6 дифосфоглицерин қ. + 6 НАДФ·Н₂ → 6 ФГА + 6 НАДФ⁺ + 6 Ф','6 ФГА: 1 циклден шықты, 5 қалды (15 С)','5 ФГА + 3 АТФ → 3 РДФ + 3 АДФ + 2 Ф'];
+/* what is active in each step */
+const ACT={1:{ar:[a1,a2],nd:['rubp','c6','pga']},2:{ar:[a3],nd:['pga','bpg']},3:{ar:[a4],nd:['bpg','pgal']},4:{ar:[a5,a6],nd:['pgal','g3p','rup']},5:{ar:[a7],nd:['rup','rubp']}};
+let step=0, playing=false, hold=0, ph=0, T=0, spd=1;
+const DUR=4.2;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let ph=reduce?1:0;
 const L=(t,get,big)=>addLabel('k',t,get,{big:big});
-const vis=a=>a.s>.3;
-L(()=>(step===1&&ph>=.3&&ph<.65)?'С₆ ×3 (тұрақсыз)':'РуБФ, С₅ ×3',()=>(vis(RUBP[0])||vis(C6[0]))?V3(0,9.0,0):null,true);
-L('CO₂ ×3',()=>vis(CO2A[0])?V3(4.4,10.6,0):null,true);
-L('ФГК, С₃ ×6',()=>vis(PGA[0])?V3(9.4,-7.6,0):null,true);
-L(()=>step>=3?'ФГА, С₃ ×5':'ФГА, С₃ ×6',()=>(vis(PGAL[0])||vis(PGAL[1]))?V3(-9.4,-7.6,0):null,true);
-L('1. CO₂ байлану',()=>V3(9.6,5.2,0),true); L('2. Тотықсыздану',()=>V3(0,-10.4,0),true); L('3. РуБФ регенерациясы',()=>V3(-9.6,5.6,0),true);
-L('Фермент РуБисКО',()=>step===1?V3(6.9,2.3,0):null);
-L(()=>(step>=2&&ph>=.5&&step!==3)?'АДФ + Ф':(step===4?'АТФ ×3':'АТФ ×6'),()=>vis(ATPS[0])?V3(-3.8,2.3,0):null);
-L(()=>(step===2&&ph>=.5)?'НАДФ⁺ ×6':'НАДФ·Н₂ ×6',()=>vis(NADS[0])?V3(4.2,2.3,0):null);
-L('ФГА → глюкоза, крахмал…',()=>(step>=3&&vis(PGAL[5]))?V3(-14,0.2,0):null,true);
-L('Глюкоза (2 ФГА-дан)',()=>vis(GL)?V3(-14,8.2,0):null,true);
+const at=(p,dx,dy)=>()=>V3(p.x+(dx||0),p.y+(dy||0),0);
+L('3 × Рибулозодифосфат (С₅)',at(NODE.rubp,0,-1.9),true);
+L('3 × Тұрақсыз С₆',at(NODE.c6,0,-2.3),true);
+L('6 × Фосфоглицерин қышқылы (С₃)',at(NODE.pga,-1.6,-1.5),true);
+L('6 × Дифосфоглицерин қышқылы',at(NODE.bpg,-1.6,-1.5),true);
+L('6 × Фосфоглицерин альдегиді',at(NODE.pgal,-1.6,-1.5),true);
+L('5 × Рибулозофосфат (ФГА, С₃)',at(NODE.rup,0,-1.8),true);
+L('1 × ФГА → глюкоза және басқа органикалық заттар',at(NODE.g3p,-1,-1.9),true);
+L('CO₂-ні байланыстыру',at(V3(-2,9.4,0)),true); L('РДФ карбоксилаза',at(V3(-2,7,0)));
+L('Кальвин циклі',at(V3(-1,1.5,0)),true);
+L('3 CO₂',()=>(SR.co2.s>.3)?V3(4,15.4,0):null,true);
+L(()=>step===2?'6 АТФ':'6 АТФ',()=>SR.atp2.s>.3?V3(17.6,1.8,0):null);
+L('6 АДФ',()=>SR.adp2.s>.3?V3(17.6,-.2,0):null);
+L('6 НАДФ·Н₂',()=>SR.nph.s>.3?V3(18.2,-4.2,0):null);
+L('6 НАДФ⁺',()=>SR.nad.s>.3?V3(18.2,-6.2,0):null);
+L('6 Ф',()=>SR.pi3.s>.3?V3(20,-7.2,0):null);
+L('3 АТФ',()=>SR.atp5.s>.3?V3(-17.4,.6,0):null);
+L('3 АДФ + 2 Ф',()=>SR.adp5.s>.3?V3(-17.6,-1.4,0):null);
+L('Глюкоза',()=>SR.glu.s>.3?V3(17,-12.2,0):null,true);
 const btns=[], lis=[];
-for(let i=1;i<=4;i++){
+for(let i=1;i<=5;i++){
   const b=document.createElement('button'); b.type='button'; b.className='numbtn'; b.textContent=i; b.setAttribute('aria-label',i+'-саты'); b.setAttribute('aria-pressed','false');
-  b.addEventListener('click',()=>setStep(i)); $('#stepBtns').appendChild(b); btns.push(b);
+  b.addEventListener('click',()=>{playing=false;setStep(i);}); $('#stepBtns').appendChild(b); btns.push(b);
   const li=document.createElement('li'), lb=document.createElement('button'); lb.type='button';
-  lb.innerHTML='<b>'+i+'</b><span>'+STEPS[i].t+'</span>'; lb.addEventListener('click',()=>setStep(i)); li.appendChild(lb); $('#stepList').appendChild(li); lis.push(lb);
+  lb.innerHTML='<b>'+i+'</b><span>'+STEPS[i].t+'</span>'; lb.addEventListener('click',()=>{playing=false;setStep(i);}); li.appendChild(lb); $('#stepList').appendChild(li); lis.push(lb);
 }
+const spdB=[...document.querySelectorAll('#spd button')];
+spdB.forEach(b=>b.addEventListener('click',()=>{spd=parseFloat(b.dataset.v); spdB.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}));
 function refreshUi(){
   const S=STEPS[step];
   $('#mTitle').textContent=step?step+'-саты: '+S.t:S.t;
   $('#mDesc').innerHTML='<b>'+S.s+'</b><br><br>'+S.d;
   $('#mFacts').innerHTML=S.f.map(t=>'<li>'+t+'</li>').join('');
-  $('#extra').innerHTML=(step?'<b>Атомдар балансы:</b><div class="seq" style="margin-top:6px;white-space:normal">'+LEDGER[step]+'</div><br>':'')+'<b>Бір айналымның қорытындысы:</b><div class="seq" style="margin-top:6px;white-space:normal">'+LEDGER[0]+'</div>';
+  $('#extra').innerHTML=(step?'<b>Баланс:</b><div class="seq" style="margin-top:6px;white-space:normal">'+LEDGER[step]+'</div><br>':'')+'<b>Бір айналымның қорытындысы:</b><div class="seq" style="margin-top:6px;white-space:normal">'+LEDGER[0]+'</div>';
   btns.forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===step)));
   lis.forEach((b,i)=>{if(i+1===step) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current');});
   $('#btnPlay').textContent=playing?'■ Тоқтату':'▶ Ойнату';
 }
+const SEG={1:[[a1,'rubp','c6',0,.45],[a2,'c6','pga',.5,1]],2:[[a3,'pga','bpg',.1,.9]],3:[[a4,'bpg','pgal',.1,.9]],4:[[a6,'pgal','pgal',.05,.6],[a5,'pgal','pgal',.35,1]],5:[[a7,'pgal','rubp',.1,.9]]};
 function setStep(n){
-  n=clamp(n,0,4); if(n===step) return; const fwd=n>step; step=n; stepT=performance.now()/1000; ph=reduce?1:0;
-  if(fwd){
-    if(n===1) PGA.forEach((a,i)=>{a.p.copy(AP[i>>1]);a.s=.001;});
-    if(n===2) PGAL.forEach((a,i)=>{a.p.copy(BP6[i]);a.s=.001;});
-    if(n===4) RUBP.forEach((a,i)=>{a.p.copy(CP6[i]);a.s=.001;});
-  }
+  n=clamp(n,0,5); if(n===step&&ph>0) return; step=n; ph=reduce?1:0; hold=0;
+  (SEG[n]||[]).forEach((s,i)=>setMover(MOV[i],s[1],s[2]));
   refreshUi();
 }
 $('#prev').addEventListener('click',()=>{playing=false;setStep(step-1);});
@@ -342,30 +384,40 @@ $('#next').addEventListener('click',()=>{playing=false;setStep(step+1);});
 $('#btnAll').addEventListener('click',()=>{playing=false;setStep(0);});
 $('#btnPlay').addEventListener('click',()=>{
   if(playing){playing=false;refreshUi();return;}
-  if(step>=4) setStep(0); playing=true; playT=step===0?3.5:0; refreshUi();
+  if(step>=5) setStep(0); playing=true; if(step===0) setStep(1); refreshUi();
 });
 $('#tgLab').addEventListener('change',e=>stage.classList.toggle('nolab',!e.target.checked));
-let last=performance.now(), T=0;
+const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+let last=performance.now();
 function frame(now){
   requestAnimationFrame(frame);
-  const dt=Math.min(.05,(now-last)/1000); last=now; if(!reduce) T+=dt;
-  ph=reduce?1:clamp((now/1000-stepT)/2.8,0,1);
-  if(playing){playT+=dt; if(playT>5.8){playT=0; if(step<4) setStep(step+1); else {playing=false;refreshUi();}}}
-  const s=step, k=Math.min(1,dt*3.5), bob=i=>.12*Math.sin(T*1.6+i);
-  RUBP.forEach((a,i)=>{a.tp=AP[i].clone().add(V3(0,bob(i),0)); a.ts=s===0?1:s===1?(ph<.35?1:0):s===4?(ph>.5?1:0):0; stepActor(a,k);});
-  C6.forEach((a,i)=>{a.tp=AP[i].clone().add(V3(0,bob(i),0)); a.ts=(s===1&&ph>=.3&&ph<.65)?1:0; stepActor(a,k);});
-  CO2A.forEach((a,i)=>{a.tp=(ph<.3?AP[i].clone().add(V3(0,1.8,0)):AP[i].clone()); a.ts=(s===1&&ph<.35)?1:0; stepActor(a,k);});
-  PGA.forEach((a,i)=>{a.tp=BP6[i].clone().add(V3(0,bob(i),0)); a.ts=s===1?(ph>=.6?1:0):s===2?(ph<.5?1:0):0; stepActor(a,k);});
-  PGAL.forEach((a,i)=>{
-    let tp=CP6[i].clone(), ts=0;
-    if(i<5){ if(s===2) ts=ph>=.5?1:0; else if(s===3) ts=1; else if(s===4){ts=ph<.5?1:0; if(ph>.1) tp=V3(0,3.8,0);} }
-    else { if(s===2) ts=ph>=.5?1:0; else if(s>=3){ts=1; if(s>3||ph>.2) tp=EXIT.clone();} }
-    tp.y+=bob(i); a.tp=tp; a.ts=ts; stepActor(a,k);
+  const dt=Math.min(.05,(now-last)/1000)*spd; last=now; if(!reduce) T+=dt;
+  if(step>0){
+    if(reduce) ph=1; else ph=Math.min(1,ph+dt/DUR);
+    if(playing&&ph>=1){hold+=dt; if(hold>1.2){hold=0; if(step<5) setStep(step+1); else {playing=false;refreshUi();}}}
+  }
+  const act=ACT[step]||{ar:[],nd:[]};
+  AR.forEach(a=>{const on=act.ar.indexOf(a)>=0; a.tube.material=a.cone.material=on?HOT:IDLE;
+    a.dots.forEach((d,i)=>{d.visible=on||step===0; if(d.visible) d.position.copy(a.cv.getPoint((T*.22+i/3)%1)).setZ(.2);});});
+  Object.keys(nodeObj).forEach(k=>{const n=nodeObj[k], on=act.nd.indexOf(k)>=0; n.plate.visible=on; n.o.scale.setScalar(on?1+.05*Math.sin(T*5):1);});
+  /* movers */
+  MOV.forEach(w=>w.visible=false);
+  (SEG[step]||[]).forEach((s,i)=>{
+    const w=MOV[i], f=(ph-s[3])/(s[4]-s[3]);
+    if(f<=0||f>=1){w.visible=false; return;}
+    const e=ss(0,1,f); w.visible=true; w.position.copy(s[0].cv.getPoint(e)).setZ(.8);
+    const m=ss(.4,.6,f), sc=Math.min(1,Math.min(f,1-f)*6);
+    w.userData.a.scale.setScalar(Math.max(.001,(1-m)*sc)); w.userData.b.scale.setScalar(Math.max(.001,m*sc));
   });
-  const used=(s===2||s===4)&&ph>=.5;
-  ATPS.forEach((a,i)=>{a.ts=(s===2||(s===4&&i<3))?1:0; a.tp=a.tp.clone(); a.o.userData.p3.visible=!used; stepActor(a,k);});
-  NADS.forEach((a,i)=>{a.ts=s===2?1:0; a.o.userData.m.material=(s===2&&ph>=.5)?MSN2:MSN1; stepActor(a,k);});
-  GL.tp=GLU.clone().add(V3(0,bob(9),0)); GL.ts=(s>=3&&(s>3||ph>.5))?1:0; stepActor(GL,k); GL.o.rotation.z=T*.4;
+  /* side reagents and extras */
+  const k=Math.min(1,dt*5);
+  const S=step, early=ph<.5;
+  SR.co2.tp=ph<.4?V3(4,10.6-0,0).add(V3(0,(1-ss(0,.4,ph))*3.4,0)):V3(4,9.4,0); SR.co2.ts=(S===1&&ph<.45)?1:0;
+  SR.atp2.ts=(S===2&&early)?1:0; SR.adp2.ts=(S===2&&!early)?1:0;
+  SR.nph.ts=(S===3&&early)?1:0; SR.nad.ts=(S===3&&!early)?1:0; SR.pi3.ts=(S===3&&!early)?1:0;
+  SR.atp5.ts=(S===5&&early)?1:0; SR.adp5.ts=(S===5&&!early)?1:0; SR.pi5a.ts=SR.pi5b.ts=(S===5&&!early)?1:0;
+  SR.glu.ts=(S===4&&ph>.6)||(S===5)?1:0; SR.glu.o.rotation.z=T*.4;
+  Object.keys(SR).forEach(key=>stepActor(SR[key],k));
   const w=stage.clientWidth,h=stage.clientHeight;
   root.updateMatrixWorld(true); camera.updateMatrixWorld();
   const placed=[], order=labels.slice().sort((a,b)=>(b.big-a.big)||(a.i-b.i));
@@ -377,7 +429,7 @@ function frame(now){
     const X=(v.x*.5+.5)*w, Y=(-v.y*.5+.5)*h;
     if(!l.w){l.el.style.display='';l.w=l.el.offsetWidth+6;l.h=l.el.offsetHeight+4;}
     let ok=false,yy=Y;
-    for(const dy of [0,-26,26,-52,52]){
+    for(const dy of [0,-24,24,-48,48]){
       const y2=Y+dy, r={x0:X-l.w/2,x1:X+l.w/2,y0:y2-l.h/2,y1:y2+l.h/2};
       if(r.x1<0||r.x0>w||r.y1<0||r.y0>h) continue;
       if(placed.every(p=>r.x1<p.x0||r.x0>p.x1||r.y1<p.y0||r.y0>p.y1)){placed.push(r);ok=true;yy=y2;break;}
@@ -388,7 +440,7 @@ function frame(now){
   renderer.render(scene,camera);
 }
 new ResizeObserver(fit).observe(stage);
-root.rotation.set(-.06,-.1,0); refreshUi(); fit();
+root.rotation.set(-.04,-.06,0); refreshUi(); fit();
 requestAnimationFrame(frame);
 })();
 
