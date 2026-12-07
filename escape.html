@@ -1,0 +1,701 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Biology Escape Room 2.0</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600&display=swap">
+<style>
+
+:root{
+  --bg:#eaf0ee; --surface:#ffffff; --surface-2:#f2f6f5; --fg:#12201d; --muted:#4d605b; --line:#cfdad6;
+  --accent:#0a7560; --accent-fg:#ffffff; --accent-soft:#d9efe9;
+  --sun:#b45f06; --sun-soft:#fdeccd; --dark:#1f5fa8; --dark-soft:#dbe9fa; --warn:#8a4b00; --warn-bg:#fff1d6; --warn-line:#e8c27a;
+  --f-display:'Unbounded','Manrope',system-ui,sans-serif; --f-body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1715; --surface:#15221f; --surface-2:#1b2b27; --fg:#e3eeeb; --muted:#9bb0aa; --line:#294039;
+    --accent:#3fcfae; --accent-fg:#06201a; --accent-soft:#17382f;
+    --sun:#f2b25c; --sun-soft:#3a2a10; --dark:#7db4f0; --dark-soft:#14283f; --warn:#f2c97c; --warn-bg:#33270f; --warn-line:#6b5222; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1715; --surface:#15221f; --surface-2:#1b2b27; --fg:#e3eeeb; --muted:#9bb0aa; --line:#294039;
+  --accent:#3fcfae; --accent-fg:#06201a; --accent-soft:#17382f;
+  --sun:#f2b25c; --sun-soft:#3a2a10; --dark:#7db4f0; --dark-soft:#14283f; --warn:#f2c97c; --warn-bg:#33270f; --warn-line:#6b5222; color-scheme:dark;
+}
+.prof{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:20px 0 0;min-width:0}
+.prof .ph{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.prof .av{flex:none;width:58px;height:58px;border-radius:18px;border:2px solid var(--line);background:var(--accent-soft);font-size:32px;line-height:1;display:grid;place-items:center;cursor:pointer;font-family:inherit;color:inherit;padding:0}
+.prof .av:hover{border-color:var(--accent)}
+.prof .pm{flex:1 1 220px;min-width:0}
+.prof .pn{font-family:var(--f-display);font-weight:500;font-size:clamp(17px,2.6vw,21px);line-height:1.25;overflow-wrap:anywhere}
+.prof .pl{color:var(--muted);font-size:14px;margin-top:2px}
+.prof .xpb{height:9px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;margin-top:8px;max-width:360px}
+.prof .xpb i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.prof .pbtn,.prof .pin{font:inherit;font-size:14px;font-weight:700;border-radius:10px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--fg);padding:7px 12px;cursor:pointer}
+.prof .pbtn:hover{border-color:var(--accent)}
+.prof .pin{font-weight:500;min-width:0;width:min(260px,100%);background:var(--surface)}
+.prof .pbtn.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.prof .pbtn.warn{border-color:var(--warn-line);background:var(--warn-bg)}
+.prof .row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.prof .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.prof .stats span{font-size:13px;font-weight:700;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:2px 11px}
+.prof .avs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.prof .avs button{width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--surface-2);font-size:24px;cursor:pointer;padding:0}
+.prof .avs button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.prof h3.bh{margin:16px 0 8px;font-family:var(--f-display);font-weight:500;font-size:16px}
+.prof .bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;list-style:none;margin:0;padding:0}
+.prof .bd{display:flex;flex-direction:column;gap:2px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface-2);min-width:0}
+.prof .bd .be{font-size:28px;line-height:1.1}
+.prof .bd b{font-size:14px;line-height:1.25}
+.prof .bd small{color:var(--muted);font-size:12.5px;line-height:1.35}
+.prof .bd.on{border-color:var(--sun);background:var(--sun-soft)}
+.prof .bd.off{opacity:.62}
+.prof .bd.off .be{filter:grayscale(1)}
+.prof .mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.prof .mini span.m{font-size:22px}
+.prof .mini small{color:var(--muted);font-size:13px}
+.prof button:focus-visible,.prof input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ptoast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:50;max-width:min(92vw,420px);background:var(--fg);color:var(--bg);border-radius:14px;padding:11px 16px;font-size:14.5px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.25);text-align:center}
+.prof .av{position:relative}
+.prof .av::after{content:"✎";position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-fg);font-size:12px;display:grid;place-items:center;border:2px solid var(--surface)}
+.prof .ah{display:inline-block;margin-top:8px;font-size:13.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:3px 12px}
+:root{--ok:#1b7f45;--okbg:#dcf2e4;--bad:#b3261e;--badbg:#fde5e2}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ok:#58d68d;--okbg:#14301f;--bad:#ff8a80;--badbg:#3a1a18}}
+:root[data-theme="dark"]{--ok:#58d68d;--okbg:#14301f;--bad:#ff8a80;--badbg:#3a1a18}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+.wrap{max-width:1040px;margin:0 auto;padding-block:20px 170px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top a{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none}.top a:hover{text-decoration:underline}
+.logo{background:#fff;border-radius:9px;padding:5px 9px;display:block}.logo img{display:block;height:28px;width:auto}
+h1{margin:0;font-family:var(--f-display);font-weight:600;font-size:clamp(24px,4.4vw,40px);line-height:1.12;text-wrap:balance}
+h2{margin:0 0 6px;font-family:var(--f-display);font-weight:500;font-size:clamp(17px,2.6vw,22px);line-height:1.25;text-wrap:balance}
+h3{margin:0;font-family:var(--f-display);font-weight:500;font-size:16px;line-height:1.3}
+.lede{margin:10px 0 0;color:var(--muted);max-width:66ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 2px}
+.tab{font:inherit;font-weight:800;font-size:14px;border:2px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 16px;cursor:pointer}
+.tab:hover{border-color:var(--accent)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[role=button]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:18px}
+.card{display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:var(--fg);background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:18px;cursor:pointer;min-width:0}
+.card:hover{border-color:var(--accent)}
+.card .em{font-size:34px;line-height:1}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.card .st{font-size:13px;font-weight:800;margin-top:auto;padding-top:6px;color:var(--accent)}
+.card.done{border-color:var(--ok)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tags span{font-size:12.5px;font-weight:700;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px;min-width:0}
+.sub{margin:0 0 12px;color:var(--muted);max-width:70ch}
+.rtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.rtop .back{font:inherit;font-weight:700;font-size:14px;color:var(--accent);background:none;border:0;cursor:pointer;padding:4px 0}
+.dots{display:flex;gap:6px;margin-left:auto}.dots i{width:26px;height:8px;border-radius:99px;background:var(--line)}.dots i.on{background:var(--accent)}.dots i.cur{background:var(--sun)}
+.btn{font:inherit;font-weight:800;font-size:15px;background:var(--accent);color:var(--accent-fg);border:0;border-radius:12px;padding:10px 18px;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:default}.btn.sec{background:var(--surface-2);color:var(--fg);border:1.5px solid var(--line)}.btn.sm{padding:6px 12px;font-size:13.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.pill{background:var(--accent-soft);color:var(--fg);border-radius:999px;padding:2px 12px}
+.q{font-size:clamp(17px,2.4vw,20px);font-weight:700;margin:6px 0 12px;line-height:1.4}
+.opts{display:grid;gap:9px}
+.opt{font:inherit;text-align:left;color:var(--fg);background:var(--surface-2);border:2px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer;min-width:0;overflow-wrap:anywhere}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.off{opacity:.35;text-decoration:line-through}
+.why{margin-top:12px;padding:11px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:15px}
+.why b.ok{color:var(--ok)}.why b.bad{color:var(--bad)}
+.xw{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:720px){.xw{grid-template-columns:minmax(0,1fr)}}
+.mw svg{width:100%;height:auto;max-height:440px;display:block;background:var(--surface-2);border-radius:14px;border:1px solid var(--line)}
+.hot{cursor:pointer}.hot:hover{filter:brightness(1.12)}
+.hot.seen{filter:drop-shadow(0 0 4px #fff)}
+.info{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:96px}
+.info b{font-family:var(--f-display);font-weight:500;font-size:17px}.info p{margin:6px 0 0}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.chip{font:inherit;font-size:13.5px;font-weight:700;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:4px 12px;cursor:pointer}
+.chip.seen{background:var(--okbg);border-color:var(--ok)}.chip.sel{border-color:var(--accent);background:var(--accent-soft)}
+.chip:disabled{opacity:.4;cursor:default}
+.cnt{margin:10px 0 0;font-weight:700;color:var(--muted);font-size:14px}
+.frow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.frow .p{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.frow .fos{display:flex;gap:6px;flex-wrap:wrap}
+.fo{font:inherit;font-weight:700;font-size:14px;min-width:46px;border:2px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:10px;padding:6px 12px;cursor:pointer}
+.fo:hover:not(:disabled){border-color:var(--accent)}.fo.bad{border-color:var(--bad);background:var(--badbg);opacity:.7}.fo.ok{border-color:var(--ok);background:var(--okbg)}
+.frow.done .fo:not(.ok){opacity:.3}
+.seq{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cell{min-width:54px;text-align:center;border:2px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:800;background:var(--surface-2)}
+.mt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:620px){.mt{grid-template-columns:minmax(0,1fr)}}
+.mt>div{display:grid;gap:9px;align-content:start}
+.mi{font:inherit;text-align:left;color:var(--fg);background:var(--surface-2);border:2px solid var(--line);border-radius:12px;padding:10px 13px;cursor:pointer;overflow-wrap:anywhere;min-width:0}
+.mi.sel{border-color:var(--accent);background:var(--accent-soft)}.mi.done{border-color:var(--ok);background:var(--okbg)}.mi.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ordcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:620px){.ordcols{grid-template-columns:minmax(0,1fr)}}
+.ordcols h4{margin:0 0 8px;font-size:14px;color:var(--muted)}
+.ordcols ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.it{font:inherit;display:flex;gap:10px;text-align:left;width:100%;color:var(--fg);background:var(--surface-2);border:2px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer;overflow-wrap:anywhere}
+.it .n{flex:none;font-weight:800;color:var(--accent)}.it.ok{border-color:var(--ok);background:var(--okbg)}.it.empty{border-style:dashed;color:var(--muted);cursor:default}
+.clues{display:grid;gap:8px;margin-top:12px}
+.clue{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface-2)}
+.clue .no{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-fg);font-weight:800;display:grid;place-items:center;font-size:14px}
+.clue .tx{flex:1 1 180px;min-width:0}.clue button{min-width:130px}
+.evid{display:grid;gap:8px;margin:10px 0}.evid div{background:var(--surface-2);border-left:4px solid var(--sun);border-radius:8px;padding:8px 12px}
+.timer{font-family:var(--f-display);font-size:26px;font-weight:600}.timer.low{color:var(--bad)}
+.big{font-family:var(--f-display);font-size:clamp(30px,6vw,46px);font-weight:600;text-align:center;margin:8px 0}
+.center{text-align:center}
+.doorw{display:flex;justify-content:center;margin:6px 0}.doorw svg{width:150px;height:auto}
+.door{transform-origin:left center;transform:scaleX(1);transition:transform 1.1s ease}.doorw.open .door{transform:scaleX(.18)}
+.bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:16px;list-style:none;padding:0}
+.bc{display:flex;flex-direction:column;gap:4px;border:2px solid var(--line);border-radius:18px;padding:14px;background:var(--surface-2);min-width:0}
+.bc .be{font-size:40px;line-height:1}.bc b{font-family:var(--f-display);font-weight:500;font-size:15px}.bc small{color:var(--muted);font-size:13px;line-height:1.35}
+.bc.on{border-color:var(--sun);background:var(--sun-soft)}.bc.off{opacity:.6}.bc.off .be{filter:grayscale(1)}
+.me{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.me{grid-template-columns:minmax(0,1fr)}}
+.me .panel{margin-top:0}
+.xpb{height:10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;margin:8px 0}.xpb i{display:block;height:100%;background:var(--accent)}
+.tr{display:grid;grid-template-columns:minmax(90px,1fr) 2fr auto;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.tr .b{height:10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}.tr .b i{display:block;height:100%}
+.list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:14.5px}
+.list li{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:5px}
+.list small{color:var(--muted)}
+.rep{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:12px;padding:8px 12px;margin-top:8px}
+.rep span{flex:1 1 160px}
+form.fm{display:grid;gap:10px}
+.fm label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.fm input[type=text],.fm textarea,.fm select{font:inherit;font-weight:500;color:var(--fg);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;min-width:0}
+.fm .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.fm .two{grid-template-columns:minmax(0,1fr)}}
+.oi{display:flex;gap:8px;align-items:center}.oi input[type=text]{flex:1}
+.bio{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;width:min(360px,calc(100vw - 24px));background:var(--surface);border:2px solid var(--accent);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.22);overflow:hidden}
+.bio-h{display:flex;width:100%;justify-content:space-between;align-items:center;font:inherit;font-weight:800;font-size:14px;background:var(--accent);color:var(--accent-fg);border:0;padding:8px 14px;cursor:pointer}
+.bio-b{padding:10px 14px 12px}.bio-b p{margin:0;font-size:14.5px;line-height:1.45;max-height:110px;overflow:auto}
+.bio-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.bio.min .bio-b{display:none}
+svg .st{opacity:0;transition:opacity .6s}svg .st.on{opacity:1}
+
+</style>
+<div class="wrap">
+  <div class="top">
+    <div style="display:flex;gap:18px;flex-wrap:wrap"><a href="index.html">← Басты бет</a><a href="oyyndar.html">← Ойындар</a></div>
+    <div class="logo"><img src="data:image/png;base64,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" alt="Glucose білім беру орталығы"></div>
+  </div>
+  <h1>Biology Escape Room 2.0</h1>
+  <p class="lede">Биология зертханаларынан шығу жолын тап: модельдерді зертте, тапсырмаларды орында, есіктерді аш. Көмекшің — BIO.</p>
+  <div class="tabs" role="tablist" aria-label="Бөлімдер">
+    <button class="tab" role="tab" data-t="rooms" aria-selected="true" type="button">🚪 Зертханалар</button>
+    <button class="tab" role="tab" data-t="modes" aria-selected="false" type="button">🎮 Режимдер</button>
+    <button class="tab" role="tab" data-t="me" aria-selected="false" type="button">👤 Кабинет</button>
+    <button class="tab" role="tab" data-t="badges" aria-selected="false" type="button">🏅 Марапаттар</button>
+    <button class="tab" role="tab" data-t="bank" aria-selected="false" type="button">📚 Тапсырмалар базасы</button>
+  </div>
+  <main id="view" aria-live="off"></main>
+</div>
+<aside class="bio" id="bio" aria-label="BIO көмекшісі">
+  <button class="bio-h" id="bioT" type="button" aria-expanded="true"><span>🤖 BIO көмекші</span><span aria-hidden="true">▾</span></button>
+  <div class="bio-b"><p id="bioMsg" role="status" aria-live="polite"></p>
+    <div class="bio-a"><button class="btn sm" id="bioHint" type="button">💡 Ишара</button><button class="btn sm sec" id="bioFact" type="button">🔬 Қызықты дерек</button></div></div>
+</aside>
+<script>
+(function(){
+var K='bio:prof', mem=null, mounts=[];
+var AVS=['🦉','🦊','🐼','🐸','🦋','🐝','🐬','🦄','🐱','🐶','🐰','🐻','🐨','🐯','🦁','🐵','🐧','🐢','🐙','🦈','🐳','🦒','🐘','🦓','🦜','🦅','🐞','🐿️'];
+var LV=[[0,'Дән'],[15,'Көшет'],[40,'Өркен'],[80,'Бұтақ'],[140,'Жапырақ'],[220,'Гүл'],[330,'Жеміс']];
+var TOPICS=7;
+var BADGES=[
+ {id:'first',e:'🌱',n:'Алғашқы қадам',h:'Бірінші ойынды аяқта',t:function(d){return d.plays>=1;}},
+ {id:'perfect',e:'💯',n:'Мінсіз',h:'Бір ойыннан 100% ал',t:function(d){return d.perfect>=1;}},
+ {id:'five',e:'🔥',n:'Бес мінсіз',h:'Барлығы 5 рет 100% ал',t:function(d){return d.perfect>=5;}},
+ {id:'all3',e:'🧩',n:'Үш ойын',h:'Викторина, сәйкестендіру және ретімен қоюды ойна',t:function(d){return !!(d.g.q&&d.g.m&&d.g.o);}},
+ {id:'ten',e:'🏅',n:'Белсенді',h:'10 ойын аяқта',t:function(d){return d.plays>=10;}},
+ {id:'days',e:'📅',n:'Тұрақты',h:'Үш түрлі күні ойна',t:function(d){return Object.keys(d.days).length>=3;}},
+ {id:'wide',e:'🧬',n:'Жан-жақты',h:'Үш түрлі тақырыптан 100% ал',t:function(d){return Object.keys(d.tpp).length>=3;}},
+ {id:'explorer',e:'🔭',n:'Зерттеуші',h:'Барлық '+TOPICS+' тақырыпты ойна',t:function(d){return Object.keys(d.tp).length>=TOPICS;}},
+ {id:'exact',e:'🎯',n:'Дәлдік',h:'Сәйкестендіруді қатесіз өт',t:function(d){return !!d.mp;}}
+];
+function blank(){return {name:'',av:AVS[0],xp:0,plays:0,perfect:0,g:{},tp:{},tpp:{},days:{},badges:{},mp:0};}
+function load(){var d=null;try{var s=localStorage.getItem(K); if(s) d=JSON.parse(s);}catch(e){} if(!d) d=mem; if(!d) return blank();
+  var b=blank(); for(var k in b) if(!(k in d)) d[k]=b[k]; return d;}
+function save(d){mem=d; try{localStorage.setItem(K,JSON.stringify(d));}catch(e){}}
+function lvl(xp){var i=0; for(var k=0;k<LV.length;k++) if(xp>=LV[k][0]) i=k; return i;}
+function el(t,c,x){var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e;}
+function today(){var n=new Date(); return n.getFullYear()+'-'+(n.getMonth()+1)+'-'+n.getDate();}
+function toast(t){var o=document.querySelector('.ptoast'); if(o) o.remove(); var e=el('div','ptoast',t); e.setAttribute('role','status'); document.body.appendChild(e); setTimeout(function(){e.remove();},4500);}
+function draw(m){
+  var d=load(), c=m.box, i=lvl(d.xp), full=m.full; c.textContent='';
+  var h=el('div','ph'); var av=el('button','av',d.av); av.type='button'; av.setAttribute('aria-label','Аватарды таңдау'); h.appendChild(av);
+  var pm=el('div','pm');
+  if(m.edit||!d.name){
+    var inp=el('input','pin'); inp.type='text'; inp.maxLength=24; inp.placeholder='Атыңызды жазыңыз'; inp.value=d.name; inp.setAttribute('aria-label','Аты'); pm.appendChild(inp);
+    var r=el('div','row2'); var ok=el('button','pbtn pri','Сақтау'); ok.type='button';
+    function go(){var v=inp.value.trim(); if(!v){inp.focus();return;} var x=load(); x.name=v; save(x); m.edit=false; refresh();}
+    ok.onclick=go; inp.onkeydown=function(e){if(e.key==='Enter') go();}; r.appendChild(ok); pm.appendChild(r);
+  } else {
+    pm.appendChild(el('div','pn',d.name));
+    var nxt=LV[i+1]; pm.appendChild(el('div','pl',(i+1)+'-деңгей · '+LV[i][1]+' · '+d.xp+' ұпай'+(nxt?' (келесіге '+(nxt[0]-d.xp)+')':'')));
+    var bar=el('div','xpb'); var bi=el('i'); var lo=LV[i][0], hi=nxt?nxt[0]:lo+1; bi.style.width=(nxt?Math.round((d.xp-lo)/(hi-lo)*100):100)+'%'; bar.appendChild(bi); pm.appendChild(bar);
+  }
+  var hint=el('div','ah','👆 Суретті басып, өз жануарыңды таңда'); hint.style.display=m.picker?'none':''; pm.appendChild(hint);
+  h.appendChild(pm);
+  if(d.name&&!m.edit){var eb=el('button','pbtn','Атын өзгерту'); eb.type='button'; eb.onclick=function(){m.edit=true;draw(m);}; h.appendChild(eb);}
+  c.appendChild(h);
+  av.onclick=function(){m.picker=!m.picker; draw(m);};
+  if(m.picker){var ps=el('div','avs'); AVS.forEach(function(a){var b=el('button','',a); b.type='button'; b.setAttribute('aria-pressed',String(a===d.av)); b.setAttribute('aria-label','Аватар '+a); b.onclick=function(){var x=load(); x.av=a; save(x); m.picker=false; refresh();}; ps.appendChild(b);}); c.appendChild(ps);}
+  var got=BADGES.filter(function(b){return d.badges[b.id];});
+  if(full){
+    var st=el('div','stats'); [d.plays+' ойын','100%: '+d.perfect+' рет',Object.keys(d.days).length+' күн ойнады',got.length+' / '+BADGES.length+' награда'].forEach(function(t){st.appendChild(el('span','',t));}); c.appendChild(st);
+    c.appendChild(el('h3','bh','Марапаттар'));
+    var ul=el('ul','bg'); BADGES.forEach(function(b){var on=!!d.badges[b.id]; var li=el('li','bd '+(on?'on':'off')); li.appendChild(el('span','be',on?b.e:'🔒')); li.appendChild(el('b','',b.n)); li.appendChild(el('small','',b.h)); ul.appendChild(li);}); c.appendChild(ul);
+    var rr=el('div','row2'); var rb=el('button','pbtn'+(m.rs?' warn':''),m.rs?'Растау: бәрі өшеді':'Профильді тазалау'); rb.type='button';
+    rb.onclick=function(){ if(!m.rs){m.rs=true; draw(m); return;} save(blank()); m.rs=false; m.edit=false; refresh(); }; rr.appendChild(rb);
+    if(m.rs){var cb=el('button','pbtn','Болдырмау'); cb.type='button'; cb.onclick=function(){m.rs=false;draw(m);}; rr.appendChild(cb);} c.appendChild(rr);
+    c.appendChild(el('p','pl','Профиль осы құрылғыдағы браузерде сақталады. Басқа құрылғыда немесе басқа браузерде жаңадан басталады.'));
+  } else {
+    var mi=el('div','mini'); got.forEach(function(b){var s=el('span','m',b.e); s.title=b.n; s.setAttribute('aria-label',b.n); mi.appendChild(s);});
+    mi.appendChild(el('small','',got.length+' / '+BADGES.length+' награда · '+d.plays+' ойын')); c.appendChild(mi);
+  }
+}
+function refresh(){mounts.forEach(draw);}
+window.Prof={
+  mount:function(box,full){var m={box:box,full:full,edit:false,picker:false,rs:false}; box.classList.add('prof'); mounts.push(m); draw(m);},
+  record:function(game,topic,pct){
+    var d=load(), before=lvl(d.xp), gain=2+Math.round(pct/10)+(pct===100?5:0);
+    d.xp+=gain; d.plays++; d.g[game]=(d.g[game]||0)+1; d.days[today()]=1;
+    if(pct===100) d.perfect++;
+    if(topic!=='all'){d.tp[topic]=1; if(pct===100) d.tpp[topic]=1;}
+    if(game==='m'&&pct===100) d.mp=1;
+    var nb=[]; BADGES.forEach(function(b){ if(!d.badges[b.id]&&b.t(d)){d.badges[b.id]=today(); nb.push(b);} });
+    save(d); refresh();
+    var t='+'+gain+' ұпай'; if(lvl(d.xp)>before) t+=' · 🎉 '+(lvl(d.xp)+1)+'-деңгей: '+LV[lvl(d.xp)][1]+'!';
+    nb.forEach(function(b){t+=' · '+b.e+' '+b.n;}); toast(t);
+  }
+};
+})();
+
+</script>
+<script>
+var TOP={c:'Жасуша',g:'Генетика',b:'Адам ағзасы',p:'Өсімдіктер',m:'Молекулалық биология'};
+var DIFF={1:'Жеңіл',2:'Орташа',3:'Күрделі'};
+/* [тақырып, деңгей, сұрақ, нұсқалар, дұрыс индекстер, түсіндірме, ишара] */
+var RAW=[
+['c',1,'Жасушаның «энергия станциясы» деп қай органоидты атайды?',['Ядро','Митохондрия','Лизосома','Рибосома'],[1],'Митохондрияда тыныс алу кезінде АТФ түзіледі, сондықтан оны энергия станциясы дейді.','Энергия АТФ түрінде жиналады. Оны қай органоид түзеді?'],
+['c',1,'Тұқым қуалайтын ақпарат (ДНҚ) негізінен қайда сақталады?',['Ядро','Вакуоль','Гольджи аппараты','Лизосома'],[0],'ДНҚ хромосомалар түрінде жасуша ядросында сақталады.','Жасушаның «басқару орталығын» ойла.'],
+['c',1,'Ақуыз синтезі қай органоидта жүреді?',['Рибосома','Лизосома','Центриоль','Вакуоль'],[0],'Рибосомаларда иРНҚ бойынша амин қышқылдары қосылып, ақуыз түзіледі.','Ұсақ түйіршіктерді еске түсір.'],
+['c',2,'Гольджи аппаратының негізгі қызметі қандай?',['Заттарды жинақтау, өңдеу және жасушадан шығару','АТФ синтездеу','ДНҚ-ны көбейту','Фотосинтез жүргізу'],[0],'Гольджи аппараты ақуыз бен басқа заттарды жинап, өңдеп, қапшықтармен жасушадан тыс шығарады.','Бұл органоид жасушаның «қаптау және жөнелту цехы» сияқты.'],
+['c',2,'Лизосомалардың қызметі қандай?',['Ыдыратушы ферменттермен заттарды қорыту','АТФ түзу','Ақуыз синтездеу','Хромосомаларды сақтау'],[0],'Лизосомада ыдыратушы ферменттер бар, олар ескірген бөлшектер мен бөгде заттарды қортады.','Атауында «лизис» — ыдырау сөзі жасырынған.'],
+['c',2,'Жасуша мембранасының басты қасиеті қандай?',['Таңдамалы өткізгіштік','Барлық затты еркін өткізу','Ақуыз синтездеу','Энергия түзу'],[0],'Мембрана қажетті заттарды өткізіп, қажетсіздерін тоқтатады. Бұл — таңдамалы өткізгіштік.','Қақпашы кімді кіргізсе, соны ғана өткізеді.'],
+['c',2,'Бұлшықет жасушасында митохондрия көп болуының себебі қандай?',['Энергия (АТФ) көп қажет','Ақуыз сақтайды','Зәр шығарады','Онда фотосинтез жүреді'],[0],'Жұмыс істейтін бұлшықетке көп АТФ керек, сондықтан митохондрия көп болады.','Қозғалыс үшін не көп керек?'],
+['c',3,'Тек өсімдік жасушасына тән құрылымдарды таңдаңыз.',['Хлоропласт','Целлюлозалық жасуша қабырғасы','Митохондрия','Рибосома'],[0,1],'Хлоропласт пен целлюлозалық қабырға өсімдік жасушасына тән. Митохондрия мен рибосома барлық жасушада бар.','Жануар жасушасында жоқ екі құрылымды тап.'],
+['c',3,'Митохондрия мен хлоропластың ортақ белгілерін таңдаңыз.',['Екі мембранамен қапталған','Өз ДНҚ-сы бар','Тек жануар жасушасында болады','Ядроның ішінде орналасады'],[0,1],'Екеуі де қос мембраналы және өз ДНҚ-сы мен рибосомасы бар жартылай автономды органоидтар.','Құрылымы мен ДНҚ-сына назар аудар.'],
+['c',3,'Кедір-бұдыр эндоплазмалық тордың бетінде не бекінген?',['Рибосомалар','Лизосомалар','Хлоропластар','Центриольдер'],[0],'Кедір-бұдырлығы бетіне бекінген рибосомалардан болады. Мұнда ақуыз синтезделеді.','«Кедір-бұдыр» дегені — бетінде түйіршіктер бар деген сөз.'],
+['g',1,'ДНҚ молекуласының кеңістіктегі құрылымы қандай?',['Қос спираль','Бір тізбекті түзу','Үш тізбекті','Тек сақина'],[0],'Уотсон мен Крик ДНҚ-ның қос спираль екенін көрсетті.','Модельде екі тізбек бір-біріне оралған.'],
+['g',1,'ДНҚ-да аденинмен жұптасатын негіз қайсы?',['Тимин','Гуанин','Цитозин','Урацил'],[0],'Комплементарлық ережесі бойынша А–Т және Г–Ц жұптасады.','Урацил ДНҚ-да кездеспейді.'],
+['g',1,'Гуанинмен жұптасатын негіз қайсы?',['Цитозин','Аденин','Тимин','Урацил'],[0],'Гуанин цитозинмен үш сутектік байланыс арқылы жұптасады.','Г–… жұбын есіңе түсір.'],
+['g',2,'Аа × Аа будандастырудан алынған ұрпақтың фенотип ара қатынасы қандай (толық доминанттылық)?',['3:1','1:1','1:2:1','9:3:3:1'],[0],'Пеннет торы: АА, Аа, Аа, аа. Доминантты белгі — 3, рецессивті — 1 бөлік.','Торда 4 ұяшықты толтырып көр.'],
+['g',2,'Гомозигота дегеніміз не?',['Бірдей аллельдері бар организм (АА немесе аа)','Әртүрлі аллельдері бар организм','Тек доминантты гені бар организм','Жыныстық хромосома'],[0],'Гомозиготада екі аллель де бірдей: АА немесе аа.','«Гомо» — бірдей деген мағына.'],
+['g',2,'Генотип дегеніміз не?',['Организмнің барлық гендер жиынтығы','Организмнің сыртқы белгілері','Хромосомалар саны','Қан тобы ғана'],[0],'Генотип — гендер жиынтығы, ал сыртқы белгілері — фенотип.','Генотип «ген» сөзінен шыққан.'],
+['g',2,'Фенотип дегеніміз не?',['Организмнің сыртқы және ішкі белгілер жиынтығы','Гаметалар жиынтығы','ДНҚ нуклеотидтері','Тек ген жиынтығы'],[0],'Фенотип — генотип пен орта әсерінен қалыптасқан белгілер жиынтығы.','Көзге көрінетін белгілер.'],
+['g',3,'Аа × аа будандастырудан ұрпақтың неше пайызы аа болады?',['50%','25%','75%','100%'],[0],'Гаметалар: А, а және а, а. Ұрпақ: Аа, Аа, аа, аа. Яғни аа — 50%.','Пеннет торын сыз.'],
+['g',3,'ДНҚ-да аденин 30% болса, гуанин қанша пайыз?',['20%','30%','40%','70%'],[0],'А = Т = 30%, олар бірге 60%. Қалған 40% Г пен Ц-ға тең бөлінеді, гуанин 20%.','Чаргафф ережесі: А = Т және Г = Ц.'],
+['g',3,'Мендельдің бірінші заңы бойынша АА × аа будандастырудан ұрпақ қандай болады?',['Барлығы Аа','Жартысы АА, жартысы аа','3:1','Барлығы аа'],[0],'Бірінші ұрпақтың бәрі біркелкі (Аа) және доминантты белгіні көрсетеді.','Бірінші ұрпақ біркелкі болады.'],
+['g',3,'ДНҚ құрамына кіретін азотты негіздерді таңдаңыз.',['Аденин','Тимин','Урацил','Цитозин'],[0,1,3],'Урацил тек РНҚ құрамында болады, ДНҚ-да оның орнында тимин тұрады.','Бір негіз ДНҚ-ға тән емес.'],
+['b',1,'Қанды айдайтын орталық мүше қайсы?',['Жүрек','Өкпе','Бауыр','Бүйрек'],[0],'Жүрек бұлшықетті мүше, ол қанды қан тамырларына айдайды.','Ол күні-түні соғып тұрады.'],
+['b',1,'Газ алмасу қай мүшеде жүреді?',['Өкпе','Асқазан','Бауыр','Жүрек'],[0],'Өкпе альвеолаларында қан оттегімен байытылып, көмірқышқыл газынан босайды.','Тыныс алу мүшесі.'],
+['b',1,'Жүйке жүйесінің орталық бөлімі қайсы?',['Ми және жұлын','Жүрек және қан тамырлары','Тері','Бұлшықет'],[0],'Орталық жүйке жүйесі бас ми мен жұлыннан тұрады.','Бас сүйек пен омыртқа ішіндегі мүшелер.'],
+['b',2,'Рефлекс доғасының дұрыс реті қандай?',['Рецептор → сезімтал нейрон → орталық → қозғалтқыш нейрон → жұмыс орган','Жұмыс орган → қозғалтқыш нейрон → орталық → рецептор','Орталық → рецептор → жұмыс орган','Сезімтал нейрон → рецептор → жұмыс орган'],[0],'Сигнал рецептордан басталады, орталыққа барады, содан жұмыс органға оралады.','Тітіркенуді алғаш кім қабылдайды?'],
+['b',2,'Қанды зиянды заттардан тазартып, өт түзетін мүше қайсы?',['Бауыр','Бүйрек','Көкбауыр','Ұйқы безі'],[0],'Бауыр улы заттарды залалсыздандырады және өт түзеді.','Адам денесіндегі ең ірі без.'],
+['b',2,'Несеп түзетін мүше қайсы?',['Бүйрек','Бауыр','Асқазан','Өкпе'],[0],'Бүйрек қанды сүзіп, несеп түзеді.','Зәр шығару жүйесінің негізгі мүшесі.'],
+['b',2,'Тамақтың қорытылуы мен қоректік заттардың қанға сіңуі негізінен қай жерде аяқталады?',['Жіңішке ішекте','Асқазанда','Өңешті','Ауыз қуысында'],[0],'Жіңішке ішекте ферменттер қорытуды аяқтайды, ал бүрлері заттарды қанға сіңіреді.','Ең ұзын бөлім, ішкі беті бүрлі.'],
+['b',3,'Эритроциттердің негізгі қызметі қандай?',['О₂ және СО₂ тасымалдау','Микробтарды жою','Гормон түзу','Антидене түзу'],[0],'Эритроциттегі гемоглобин оттегін тасымалдайды, көмірқышқыл газының бір бөлігін де әкетеді.','Қызыл қан жасушалары.'],
+['b',3,'Қан айналым туралы дұрыс тұжырымдарды таңдаңыз.',['Үлкен шеңбер сол қарыншадан басталады','Кіші шеңберде қан өкпеде оттегімен байытылады','Артериямен қан әрқашан оттегіге бай ағады','Веналар қанды жүрекке қайтарады'],[0,1,3],'Өкпе артериясы оттексіз қан алып жүреді, сондықтан «әрқашан» деген тұжырым қате.','Бір тұжырымда «әрқашан» сөзі бар, оны тексер.'],
+['b',3,'Инсулин гормонын қай без түзеді?',['Ұйқы безі','Қалқанша без','Бүйрек үсті безі','Гипофиз'],[0],'Инсулинді ұйқы безінің β-жасушалары түзіп, қандағы глюкозаны азайтады.','Қант диабеті осы бездің жұмысымен байланысты.'],
+['p',1,'Өсімдікті топыраққа бекітіп, су сіңіретін мүше қайсы?',['Тамыр','Жапырақ','Гүл','Жеміс'],[0],'Тамыр өсімдікті бекітіп, су мен минералды тұздарды сіңіреді.','Жер астындағы мүше.'],
+['p',1,'Фотосинтез негізінен қай мүшеде жүреді?',['Жапырақ','Тамыр','Тұқым','Қабық'],[0],'Жапырақтың жасушаларында хлоропластар көп, фотосинтез сонда жүреді.','Жасыл түсті мүше.'],
+['p',1,'Фотосинтез кезінде бөлінетін газ қайсы?',['Оттегі','Көмірқышқыл газы','Азот','Сутегі'],[0],'Фотосинтез кезінде су ыдырап, оттегі бөлінеді.','Адамға тыныс алуға қажет газ.'],
+['p',2,'Жапырақтағы газ алмасуды реттейтін құрылым қайсы?',['Устьица','Тамыр түктері','Камбий','Сүрек'],[0],'Устьицалар ашылып-жабылып, СО₂ кіруін, О₂ мен су буының шығуын реттейді.','Жапырақ бетіндегі ұсақ тесіктер.'],
+['p',2,'Органикалық заттарды жапырақтан басқа мүшелерге тасымалдайтын ұлпа қайсы?',['Флоэма','Ксилема','Эпидермис','Меристема'],[0],'Флоэма (иірімді түтіктер) глюкоза мен басқа органикалық заттарды жеткізеді.','Су өткізетін ұлпаны (ксилеманы) ажырат.'],
+['p',2,'Суды және минералды тұздарды тамырдан жапыраққа тасымалдайтын ұлпа қайсы?',['Ксилема','Флоэма','Эпидермис','Меристема'],[0],'Ксилема сумен минералдарды төменнен жоғары жеткізеді.','Су жоғары көтеріледі, осы ұлпа арқылы.'],
+['p',2,'Хлорофилл туралы қайсысы дұрыс?',['Жасыл түсті, жарық энергиясын жұтады','Қызыл түсті, су сіңіреді','Түссіз, газ бөледі','Сары түсті, ақуыз түзеді'],[0],'Хлорофилл — жасыл пигмент, ол жарық энергиясын жұтып, фотосинтезді іске қосады.','Жапырақтың жасыл болу себебі.'],
+['p',3,'Фотосинтездің жалпы теңдеуіндегі бастапқы заттар қайсы?',['6СО₂ + 6Н₂О','С₆Н₁₂О₆ + 6О₂','6О₂ + С₆Н₁₂О₆','6СО₂ + 6О₂'],[0],'6СО₂ + 6Н₂О + жарық → С₆Н₁₂О₆ + 6О₂.','Глюкоза мен оттегі — нәтиже, бастапқы зат емес.'],
+['p',3,'Фотосинтезге қажет шарттарды таңдаңыз.',['Жарық','Хлорофилл','СО₂','Тек қараңғылық'],[0,1,2],'Фотосинтезге жарық, хлорофилл, СО₂ және су керек.','Біреуі қате.'],
+['p',3,'Меристемалық ұлпа жасушаларының қасиеті қандай?',['Бөліну және өсу қабілеті','Тек су жинау','Тек қорғау','Тек өткізу'],[0],'Меристема жасушалары үздіксіз бөлініп, өсімдіктің ұзындығы мен жуандығын арттырады.','Өсудің «қозғаушы күші».'],
+['m',1,'ДНҚ-дан РНҚ түзілу процесі қалай аталады?',['Транскрипция','Трансляция','Репликация','Мутация'],[0],'Транскрипцияда ДНҚ матрицасында иРНҚ синтезделеді.','«Көшіріп жазу».'],
+['m',1,'Ақуыз синтезі процесі қалай аталады?',['Трансляция','Транскрипция','Репликация','Митоз'],[0],'Трансляцияда иРНҚ-дағы кодондар амин қышқылдар тізбегіне аударылады.','«Аудару».'],
+['m',1,'РНҚ-да тиминнің орнында қай негіз тұрады?',['Урацил','Аденин','Гуанин','Цитозин'],[0],'РНҚ-да тимин жоқ, оның орнына урацил (U) бар.','Әріпі U.'],
+['m',2,'ДНҚ тізбегі TAC-GGA болса, оған комплементарлы иРНҚ қандай?',['AUG-CCU','ATG-CCT','UAC-GGA','TAC-CCT'],[0],'T→A, A→U, C→G, G→C: TAC→AUG, GGA→CCU.','РНҚ-да Т-ның орнына U жазылады.'],
+['m',2,'Кодон дегеніміз не?',['иРНҚ-ның үш нуклеотидтен тұратын бөлігі','ДНҚ-ның толық молекуласы','Рибосоманың бөлігі','Хромосоманың бөлігі'],[0],'Кодон — иРНҚ-дағы триплет, ол бір амин қышқылын кодтайды.','Триплет — үштік.'],
+['m',2,'Рибосомаға амин қышқылдарын тасымалдайтын РНҚ қайсы?',['тРНҚ','иРНҚ','рРНҚ','ДНҚ'],[0],'Тасымалдаушы РНҚ (тРНҚ) амин қышқылын рибосомаға әкеледі.','«т» — тасымалдау.'],
+['m',2,'Трансляция жасушаның қай бөлігінде жүреді?',['Рибосомада','Лизосомада','Гольджи аппаратында','Ядро мембранасында'],[0],'Ақуыз рибосомада жиналады.','Ақуыз синтезі қайда жүретінін есіңе түсір.'],
+['m',3,'иРНҚ: АУГ УУУ ГГЦ УАА. Осыдан неше амин қышқылы түзіледі? (Стоп-кодон амин қышқылын кодтамайды.)',['3','4','12','2'],[0],'Төрт кодонның соңғысы — стоп-кодон (УАА). Сонда 3 амин қышқылы түзіледі.','Кодондарды санап, стоп-кодонды алып таста.'],
+['m',3,'Ақуыз 20 амин қышқылынан тұрады. Оны кодтайтын иРНҚ бөлігінде нуклеотид қанша (стоп-кодонсыз)?',['60','20','40','80'],[0],'Әр амин қышқылын 3 нуклеотид кодтайды: 20 × 3 = 60.','Бір кодон — 3 нуклеотид.'],
+['m',3,'Транскрипция мен трансляцияны салыстыру: дұрыс тұжырымдарды таңдаңыз.',['Транскрипцияда ДНҚ-дан иРНҚ түзіледі','Трансляцияда иРНҚ бойынша ақуыз синтезделеді','Трансляция ядрода ДНҚ-да жүреді','Транскрипцияда тРНҚ ақуыз түзеді'],[0,1],'Транскрипция — ДНҚ → иРНҚ, трансляция — иРНҚ → ақуыз (рибосомада).','Әр процестің нәтижесін ойла.']
+];
+var CASES=[
+{t:'c',n:'Энергиясыз қалған жасуша',cl:['Жасушада АТФ мөлшері күрт азайған.','Глюкоза мен оттегі жеткілікті, бірақ жасуша энергияны көп қажет ететін жұмысты тоқтатты.','Электрондық микроскопта митохондриялардың ішкі қатпарлары (кристалар) бұзылған.'],o:['Жасушалық тыныс алу мен АТФ синтезі бұзылған','Ақуыз синтезі толық тоқтаған','ДНҚ репликациясы бұзылған','Фотосинтез бұзылған'],a:0,e:'Кристалар — АТФ синтезі жүретін орын. Ол бұзылса, глюкоза мен оттегі болса да АТФ аз түзіледі.'},
+{t:'m',n:'Ақуыз түзбейтін жасуша',cl:['Жасушада жаңа ақуыздар түзілмейді.','Ядрода иРНҚ дұрыс түзіліп, цитоплазмаға шығып жатыр.','Рибосомалар зақымдалған.'],o:['Трансляция (ақуыз синтезі) бұзылған','Транскрипция бұзылған','Жасуша бөлінуі тоқтаған','Мембрана өткізгіштігі өзгерген'],a:0,e:'иРНҚ дұрыс түзіліп жатыр, яғни транскрипция жақсы. Рибосома зақымдалғандықтан трансляция бұзылған.'},
+{t:'c',n:'Қорытылмай қалған қалдықтар',cl:['Жасушада ескірген органоидтардың қалдықтары жиналып қалған.','Бөгде бөлшектер жұтылса да, олар ыдырамай тұр.','Ыдыратушы ферменттері бар көпіршіктер жетіспейді.'],o:['Жасуша ішілік қорыту (ыдырату) бұзылған','Жасуша энергия түзбей жатыр','ДНҚ көшірілмей жатыр','Заттар жасушаға кіре алмай тұр'],a:0,e:'Ыдыратушы ферменттер лизосомада болады. Олар болмаса, қалдықтар жиналады.'},
+{t:'p',n:'Қараңғыдағы өсімдік',cl:['Қараңғы бөлмеде көп күн тұрған өсімдіктің жапырағы сарғайған, өсуі тежелген.','Тамыры суды сіңіріп жатыр, ауа жеткілікті.','Жапырақта крахмал түзілуі байқалмайды.'],o:['Фотосинтез бұзылған (жарық жетіспейді)','Су сіңіру бұзылған','Газ алмасу толық тоқтаған','Тұқым түзілмей жатыр'],a:0,e:'Су мен ауа бар, бірақ жарық жоқ. Жарықсыз фотосинтез жүрмейді, органикалық зат түзілмейді.'},
+{t:'b',n:'Қанттың жоғарылауы',cl:['Науқастың қанындағы глюкоза деңгейі жоғары.','Жасушалар глюкозаны жеткілікті сіңіре алмай тұр.','Ұйқы безінің β-жасушалары инсулин түзбейді.'],o:['Инсулин жетіспейді, глюкоза жасушаға өте алмайды','Бүйректің сүзуі тоқтаған','Бауыр өт түзбейді','Өкпеде газ алмасу бұзылған'],a:0,e:'Инсулин глюкозаның жасушаларға өтуіне көмектеседі. Ол жетіспесе, глюкоза қанда жиналады (қант диабеті).'},
+{t:'b',n:'Қол тартылмады',cl:['Қол ыстық затқа тиді, бірақ адам ыстықты сезбеді.','Бұлшықеттер өз бетімен қозғала алады.','Жұлыннан бұлшықетке баратын жолдың зақымы анықталмады.'],o:['Рецептор не сезімтал нейрон бұзылған','Қозғалтқыш нейрон бұзылған','Бұлшықет жұмыс істемейді','Жұлын толық жойылған'],a:0,e:'Сезім жоқ, бірақ бұлшықет жұмыс істейді, яғни сигнал орталыққа жетпей тұр. Зақым — рецепторда не сезімтал нейронда.'}
+];
+var FACTS=['Адам денесінде шамамен 37 триллион жасуша бар.','Митохондрияның өз ДНҚ-сы бар. Ол өзгеше органоид.','Эритроциттер қанда шамамен 120 күн жұмыс істейді.','Жүрек тәулігіне шамамен 100 000 рет соғады.','Бір жасушадағы ДНҚ-ны жазып шықса, ұзындығы шамамен 2 метрге жетеді.','Жүйке импульсі секундына 100 метрге дейінгі жылдамдықпен жүгіреді.','Өсімдіктер оттегіні фотосинтез кезінде судың ыдырауынан алады.','Бүйректер тәулігіне жүздеген литр қанды сүзеді.','Рибосомалар бірнеше секундта ақуыздың амин қышқылдарын бір-біріне қосады.','Жапырақтың устьицалары көбіне төменгі жағында орналасады.'];
+/* ---------- SVG модельдер ---------- */
+var CELLP={
+ nuc:['Ядро','Тұқым қуалайтын ақпарат (ДНҚ) осында сақталады және жасушаның барлық әрекетін басқарады. Ішінде ядрошық бар.'],
+ mit:['Митохондрия','Жасушалық тыныс алу осында жүреді. Сондықтан ол АТФ түзетін «энергия станциясы».'],
+ er:['Эндоплазмалық тор (ЭПТ)','Жасуша ішіндегі арналар жүйесі. Заттарды тасымалдайды, кедір-бұдыр түрінің бетінде ақуыз синтезделеді.'],
+ golgi:['Гольджи аппараты','Қапшықтар үйіндісі. Заттарды жинап, өңдеп, жасушадан тыс шығаруға дайындайды.'],
+ rib:['Рибосомалар','Ұсақ түйіршіктер. Мұнда иРНҚ бойынша ақуыз синтезі (трансляция) жүреді.'],
+ lys:['Лизосома','Ыдыратушы ферменттері бар көпіршік. Ескірген бөлшектерді, бөгде заттарды қорытады.'],
+ mem:['Жасуша мембранасы','Жасуша шекарасы. Қажетті заттарды өткізіп, қажетсіздерін тоқтатады (таңдамалы өткізгіштік).'],
+ cyt:['Цитоплазма','Органоидтер орналасқан жасуша ішкі ортасы. Мұнда көптеген зат алмасу реакциялары жүреді.']
+};
+function cellSVG(place){
+ var s='<svg viewBox="0 0 400 300" role="group" aria-label="Жасуша моделі">';
+ s+='<ellipse data-p="cyt" cx="200" cy="150" rx="185" ry="135" fill="#d6f0e4"/>';
+ if(!place){
+  s+='<g data-p="nuc"><circle cx="200" cy="150" r="48" fill="#b9a7e8" stroke="#6a4fc0" stroke-width="4"/><circle cx="212" cy="143" r="14" fill="#6a4fc0"/></g>';
+  s+='<g data-p="mit"><ellipse cx="310" cy="95" rx="32" ry="17" transform="rotate(-25 310 95)" fill="#f4b183" stroke="#c0622a" stroke-width="3"/><path d="M286 104q6-12 12 0t12 0t12 0t12 0" fill="none" stroke="#c0622a" stroke-width="2.5" transform="rotate(-25 310 95)"/></g>';
+  s+='<g data-p="er"><rect x="60" y="62" width="110" height="82" fill="transparent"/><path d="M70 85q20-25 40 0t40 0M70 108q20-25 40 0t40 0M70 131q20-25 40 0t40 0" fill="none" stroke="#3c8dbc" stroke-width="6" stroke-linecap="round"/></g>';
+  s+='<g data-p="golgi"><rect x="78" y="188" width="90" height="66" fill="transparent"/><path d="M85 205q35-18 70 0M88 218q32-16 64 0M91 231q29-14 58 0M94 244q26-12 52 0" fill="none" stroke="#e0b020" stroke-width="7" stroke-linecap="round"/></g>';
+  s+='<g data-p="rib"><rect x="268" y="182" width="72" height="60" fill="transparent"/><circle cx="282" cy="195" r="5" fill="#d04a6a"/><circle cx="300" cy="205" r="5" fill="#d04a6a"/><circle cx="320" cy="196" r="5" fill="#d04a6a"/><circle cx="290" cy="222" r="5" fill="#d04a6a"/><circle cx="314" cy="226" r="5" fill="#d04a6a"/><circle cx="330" cy="212" r="5" fill="#d04a6a"/></g>';
+  s+='<g data-p="lys"><circle cx="212" cy="246" r="16" fill="#f08080" stroke="#b03030" stroke-width="3"/><circle cx="207" cy="242" r="3" fill="#b03030"/><circle cx="217" cy="250" r="3" fill="#b03030"/></g>';
+ }
+ s+='<ellipse data-p="mem" cx="200" cy="150" rx="185" ry="135" fill="none" stroke="#2f8f5a" stroke-width="9"/>';
+ return s+'</svg>';
+}
+var SPOTS=[{x:200,y:150,n:'Ядро',c:'Тұқым қуалайтын ақпаратты сақтайтын басқару орталығы'},{x:310,y:95,n:'Митохондрия',c:'АТФ түзетін энергия станциясы'},{x:110,y:100,n:'ЭПТ',c:'Заттарды тасымалдайтын ішкі арналар жүйесі'},{x:120,y:222,n:'Гольджи аппараты',c:'Заттарды жинап, өңдеп шығаратын қапшықтар'},{x:300,y:210,n:'Рибосомалар',c:'Ақуыз синтезін жүргізетін ұсақ түйіршіктер'},{x:212,y:246,n:'Лизосома',c:'Ыдыратушы ферменттері бар көпіршік'}];
+function placeSVG(){
+ var s=cellSVG(true).replace('</svg>','');
+ SPOTS.forEach(function(p,i){s+='<g data-s="'+i+'" class="hot" tabindex="0" role="button" aria-label="'+(i+1)+'-орын"><circle cx="'+p.x+'" cy="'+p.y+'" r="19" fill="#fff" stroke="#0a7560" stroke-width="3" stroke-dasharray="5 3" id="sp'+i+'"/><text x="'+p.x+'" y="'+(p.y+6)+'" text-anchor="middle" font-size="18" font-weight="800" fill="#0a5a49" style="pointer-events:none">'+(i+1)+'</text></g>';});
+ return s+'</svg>';
+}
+var DNAP={at:['А–Т жұбы','Аденин мен тимин 2 сутектік байланыспен қосылады.'],gc:['Г–Ц жұбы','Гуанин мен цитозин 3 сутектік байланыспен қосылады. Сондықтан ол берік.'],bb:['Қант–фосфат қаңқасы','Дезоксирибоза мен фосфат қалдықтарынан тұратын тізбек. Негіздер оған бекінген.']};
+function helixSVG(){
+ var s='<svg viewBox="0 0 400 300" role="group" aria-label="ДНҚ қос спираль моделі">',p1='',p2='',y,th,k;
+ var ty=[0,1,1,0,1,0,0,1,0,1,1,0,1],C={A:'#e08a2a',T:'#2a7fe0',G:'#2aa55a',C:'#c04ab0'};
+ for(k=0;k<13;k++){y=20+k*21.5;th=y*0.075;var x1=200+70*Math.sin(th),x2=200-70*Math.sin(th);var pr=ty[k]?['G','C']:['A','T'];if(k%3===1) pr=pr.slice().reverse();
+  s+='<g data-p="'+(ty[k]?'gc':'at')+'"><line x1="'+x1.toFixed(1)+'" y1="'+y+'" x2="'+x2.toFixed(1)+'" y2="'+y+'" stroke="#9aa" stroke-width="5"/><circle cx="'+x1.toFixed(1)+'" cy="'+y+'" r="10" fill="'+C[pr[0]]+'"/><circle cx="'+x2.toFixed(1)+'" cy="'+y+'" r="10" fill="'+C[pr[1]]+'"/><text x="'+x1.toFixed(1)+'" y="'+(y+4)+'" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" style="pointer-events:none">'+pr[0]+'</text><text x="'+x2.toFixed(1)+'" y="'+(y+4)+'" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" style="pointer-events:none">'+pr[1]+'</text></g>';}
+ for(y=8;y<=292;y+=4){th=y*0.075;p1+=(y===8?'M':'L')+(200+70*Math.sin(th)).toFixed(1)+' '+y;p2+=(y===8?'M':'L')+(200-70*Math.sin(th)).toFixed(1)+' '+y;}
+ s+='<g data-p="bb"><path d="'+p1+'" fill="none" stroke="#6b7bd6" stroke-width="6" stroke-linecap="round" opacity=".75"/><path d="'+p2+'" fill="none" stroke="#d66b9a" stroke-width="6" stroke-linecap="round" opacity=".75"/></g>';
+ return s+'</svg>';
+}
+var BODYP={brain:['Ми','Орталық жүйке жүйесінің бөлімі. Ойлау мен сезімді, дененің қызметін басқарады. Жүйке жүйесіне жатады.'],lungs:['Өкпе','Тыныс алу жүйесінің негізгі мүшесі. Альвеолаларда қан оттегімен байытылып, СО₂ шығарылады.'],heart:['Жүрек','Қан айналым жүйесінің бұлшықетті сорғысы. Қанды қан тамырларына айдайды.'],stomach:['Асқазан','Ас қорыту жүйесіне жатады. Тамақты асқазан сөлімен араластырып, ақуыздың қорытылуын бастайды.'],liver:['Бауыр','Ас қорыту жүйесіндегі ең ірі без. Өт түзеді, зиянды заттарды залалсыздандырады.'],gut:['Ішек','Жіңішке ішекте қорыту аяқталып, заттар қанға сіңеді. Жуан ішекте су сіңеді.'],kid:['Бүйрек','Зәр шығару жүйесінің мүшесі. Қанды сүзіп, несеп түзеді.']};
+function bodySVG(){
+ return '<svg viewBox="0 0 300 440" role="group" aria-label="Адам денесінің моделі"><g fill="#ecd8c8" stroke="#b79a85" stroke-width="3"><circle cx="150" cy="45" r="32"/><rect x="138" y="72" width="24" height="20"/><rect x="95" y="88" width="110" height="185" rx="30"/><rect x="58" y="92" width="34" height="165" rx="16"/><rect x="208" y="92" width="34" height="165" rx="16"/><rect x="108" y="266" width="40" height="150" rx="18"/><rect x="152" y="266" width="40" height="150" rx="18"/></g>'
+ +'<g data-p="brain"><ellipse cx="150" cy="40" rx="22" ry="16" fill="#f2a6b8" stroke="#c0607a" stroke-width="2"/><path d="M135 38q8-8 15 0t15 0" fill="none" stroke="#c0607a" stroke-width="2"/></g>'
+ +'<g data-p="lungs"><ellipse cx="122" cy="132" rx="19" ry="31" fill="#8ec3e8" stroke="#3a7fb0" stroke-width="2"/><ellipse cx="178" cy="132" rx="19" ry="31" fill="#8ec3e8" stroke="#3a7fb0" stroke-width="2"/></g>'
+ +'<g data-p="heart"><path d="M146 168C120 146 128 124 146 136C164 124 172 146 146 168Z" fill="#d43b4a" stroke="#8a1f2a" stroke-width="2"/></g>'
+ +'<g data-p="liver"><ellipse cx="124" cy="190" rx="27" ry="13" fill="#9b5a3c" stroke="#5e3320" stroke-width="2"/></g>'
+ +'<g data-p="stomach"><ellipse cx="172" cy="192" rx="20" ry="12" transform="rotate(-25 172 192)" fill="#f0b27a" stroke="#b36a2a" stroke-width="2"/></g>'
+ +'<g data-p="kid"><ellipse cx="108" cy="222" rx="8" ry="12" fill="#a0453a"/><ellipse cx="192" cy="222" rx="8" ry="12" fill="#a0453a"/></g>'
+ +'<g data-p="gut"><rect x="120" y="208" width="60" height="44" rx="8" fill="#e9a0a0" stroke="#b05a5a" stroke-width="2"/><path d="M126 218h48M126 228h48M126 238h48" stroke="#b05a5a" stroke-width="4" stroke-linecap="round"/></g></svg>';
+}
+var PLANTP={root:['Тамыр','Өсімдікті топыраққа бекітеді, су мен минералды тұздарды сіңіреді, қор жинайды.'],stem:['Сабақ','Жапырақ пен гүлді көтеріп тұрады. Су мен заттарды өткізгіш ұлпалар арқылы тасымалдайды.'],leaf:['Жапырақ','Фотосинтез жүретін негізгі мүше. Устьица арқылы газ алмасу, су булануы жүреді.'],flower:['Гүл','Өсімдіктің жыныстық көбею мүшесі. Тозаңдану мен ұрықтанудан кейін жеміс пен тұқым түзіледі.']};
+function plantSVG(){
+ return '<svg viewBox="0 0 300 360" role="group" aria-label="Өсімдік моделі"><rect x="0" y="262" width="300" height="98" fill="#8b5e3c"/>'
+ +'<g data-p="root"><rect x="90" y="262" width="120" height="98" fill="transparent"/><path d="M150 262Q150 300 120 330M150 270Q160 305 190 335M150 275Q140 320 150 350M135 300Q110 305 95 300M165 300Q190 300 205 310" fill="none" stroke="#e3c7a0" stroke-width="6" stroke-linecap="round"/></g>'
+ +'<g data-p="stem"><rect x="143" y="104" width="14" height="160" rx="6" fill="#4c9a3a" stroke="#2d6a20" stroke-width="2"/></g>'
+ +'<g data-p="leaf"><ellipse cx="100" cy="200" rx="46" ry="17" transform="rotate(-25 100 200)" fill="#5fbf4a" stroke="#2d6a20" stroke-width="2"/><ellipse cx="202" cy="168" rx="46" ry="17" transform="rotate(25 202 168)" fill="#5fbf4a" stroke="#2d6a20" stroke-width="2"/><ellipse cx="108" cy="140" rx="34" ry="13" transform="rotate(-30 108 140)" fill="#6fd058" stroke="#2d6a20" stroke-width="2"/></g>'
+ +'<g data-p="flower"><circle cx="150" cy="70" r="15" fill="#f6c244"/><circle cx="150" cy="44" r="15" fill="#e8668a"/><circle cx="174" cy="62" r="15" fill="#e8668a"/><circle cx="165" cy="90" r="15" fill="#e8668a"/><circle cx="135" cy="90" r="15" fill="#e8668a"/><circle cx="126" cy="62" r="15" fill="#e8668a"/><circle cx="150" cy="68" r="12" fill="#f6c244" stroke="#c08a10" stroke-width="2"/></g></svg>';
+}
+function photoSVG(){
+ return '<svg viewBox="0 0 400 300" role="group" aria-label="Фотосинтез сызбасы"><rect y="250" width="400" height="50" fill="#8b5e3c"/>'
+ +'<rect x="196" y="170" width="12" height="82" fill="#4c9a3a"/><ellipse cx="202" cy="140" rx="110" ry="46" fill="#5fbf4a" stroke="#2d6a20" stroke-width="3"/>'
+ +'<g fill="#2d8a2d"><circle cx="150" cy="135" r="7"/><circle cx="185" cy="150" r="7"/><circle cx="225" cy="130" r="7"/><circle cx="258" cy="148" r="7"/></g>'
+ +'<g class="st" data-step="1"><circle cx="50" cy="50" r="26" fill="#f6c244"/><path d="M50 10v14M50 76v14M10 50h14M76 50h14M22 22l10 10M78 78l-10-10M22 78l10-10M78 22l-10 10" stroke="#f6c244" stroke-width="4" stroke-linecap="round"/><path d="M86 70L140 112" stroke="#f6c244" stroke-width="5" stroke-dasharray="8 6"/><text x="92" y="64" font-size="13" font-weight="700" fill="currentColor">жарық</text></g>'
+ +'<g class="st" data-step="2"><path d="M180 290V180" stroke="#2a7fe0" stroke-width="5" stroke-dasharray="7 6"/><text x="120" y="285" font-size="14" font-weight="800" fill="#2a7fe0">Н₂О</text></g>'
+ +'<g class="st" data-step="3"><path d="M390 110L322 130" stroke="#7a7a7a" stroke-width="5" stroke-dasharray="7 6"/><text x="340" y="104" font-size="14" font-weight="800" fill="#666">СО₂</text></g>'
+ +'<g class="st" data-step="4"><path d="M250 92V40" stroke="#e05a4a" stroke-width="5" stroke-dasharray="7 6"/><text x="262" y="50" font-size="14" font-weight="800" fill="#e05a4a">О₂</text><text x="150" y="212" font-size="14" font-weight="800" fill="#fff" stroke="#2d6a20" stroke-width=".6">С₆Н₁₂О₆</text></g></svg>';
+}
+var MOLP={dna:['ДНҚ (ген)','Ядродағы ДНҚ тізбегінде ақуыз туралы ақпарат жазылған. Тізбектің бір бөлігі — ген.'],mrna:['иРНҚ','ДНҚ-дан көшірілген бір тізбекті РНҚ. Ол ақпаратты ядродан рибосомаға жеткізеді (транскрипция).'],rib:['Рибосома','иРНҚ-ны «оқып», амин қышқылдарын біріктіреді (трансляция).'],trna:['тРНҚ','Өз кодонына сәйкес амин қышқылын рибосомаға әкеледі. Антикодоны иРНҚ кодонымен жұптасады.'],prot:['Ақуыз','Амин қышқылдарының пептидтік байланыспен қосылған тізбегі.']};
+function molSVG(){
+ return '<svg viewBox="0 0 400 220" role="group" aria-label="Ақуыз биосинтезі сызбасы"><ellipse cx="85" cy="85" rx="75" ry="65" fill="#e9e0fb" stroke="#6a4fc0" stroke-width="3"/><text x="85" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#6a4fc0">ядро</text>'
+ +'<g data-p="dna"><rect x="30" y="64" width="110" height="44" fill="transparent"/><path d="M35 78q14-18 28 0t28 0t28 0M35 96q14 18 28 0t28 0t28 0" fill="none" stroke="#6b7bd6" stroke-width="5"/></g>'
+ +'<text x="85" y="132" text-anchor="middle" font-size="11" fill="currentColor">ДНҚ</text>'
+ +'<g data-p="mrna"><rect x="150" y="100" width="100" height="36" fill="transparent"/><path d="M150 120q10-14 20 0t20 0t20 0t20 0t20 0" fill="none" stroke="#e05a4a" stroke-width="5"/></g><text x="200" y="152" text-anchor="middle" font-size="11" fill="currentColor">иРНҚ</text>'
+ +'<g data-p="rib"><ellipse cx="290" cy="130" rx="38" ry="14" fill="#d04a6a"/><ellipse cx="290" cy="108" rx="28" ry="12" fill="#e87a94"/></g><text x="290" y="168" text-anchor="middle" font-size="11" fill="currentColor">рибосома</text>'
+ +'<g data-p="trna"><circle cx="262" cy="190" r="9" fill="#f4b183" stroke="#c0622a" stroke-width="2"/><path d="M262 181V160" stroke="#c0622a" stroke-width="4"/></g><text x="232" y="206" font-size="11" fill="currentColor">тРНҚ</text>'
+ +'<g data-p="prot"><circle cx="330" cy="70" r="9" fill="#3c8dbc"/><circle cx="348" cy="56" r="9" fill="#3c8dbc"/><circle cx="366" cy="70" r="9" fill="#3c8dbc"/><circle cx="378" cy="50" r="9" fill="#3c8dbc"/></g><text x="352" y="96" text-anchor="middle" font-size="11" fill="currentColor">ақуыз</text></svg>';
+}
+
+(function(){
+'use strict';
+function $(s,r){return (r||document).querySelector(s);}
+function el(t,c,x){var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e;}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function rpick(a){return a[Math.floor(Math.random()*a.length)];}
+var KEY='bio:esc', mem=null;
+function fresh(){return {xp:0,rooms:{},stats:{},hist:[],badges:{},modes:{ta:0,det:0,boss:0,bossBest:0},seen:{},custom:[],n:0};}
+function load(){var d=null;try{var s=localStorage.getItem(KEY);if(s)d=JSON.parse(s);}catch(e){} d=d||mem||fresh(); var f=fresh(); for(var k in f) if(!(k in d)) d[k]=f[k]; for(var m in f.modes) if(!(m in d.modes)) d.modes[m]=0; return d;}
+var S=load();
+function save(){mem=S;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function profile(){try{var p=JSON.parse(localStorage.getItem('bio:prof')||'null');if(p) return p;}catch(e){} return {name:'',av:'🦉'};}
+var LV=[[0,'Жаңадан келген'],[60,'Лаборант'],[160,'Зерттеуші'],[320,'Маман'],[550,'Ғалым'],[850,'Профессор'],[1250,'Академик']];
+function lvl(){var i=0;for(var k=0;k<LV.length;k++) if(S.xp>=LV[k][0]) i=k;return i;}
+function toast(t){var o=document.querySelector('.ptoast');if(o)o.remove();var e=el('div','ptoast',t);e.setAttribute('role','status');document.body.appendChild(e);setTimeout(function(){e.remove();},4500);}
+function gain(n){var b=lvl();S.xp+=n;if(lvl()>b) toast('🎉 Жаңа деңгей: '+LV[lvl()][1]+'!');}
+function rec(t,ok){var s=S.stats[t]||(S.stats[t]={ok:0,n:0});s.n++;if(ok) s.ok++;gain(ok?5:1);save();}
+function hist(n,r){S.hist.unshift({ts:Date.now(),n:n,r:r});S.hist=S.hist.slice(0,12);}
+/* ---- сұрақтар базасы ---- */
+var BANK=RAW.map(function(r,i){return {id:'b'+i,t:r[0],d:r[1],q:r[2],o:r[3],a:r[4],e:r[5],h:r[6]};});
+function allQ(){return BANK.concat(S.custom);}
+function pickQ(f,n){var l=allQ().filter(f).map(function(q){return {q:q,w:(S.seen[q.id]||0)+Math.random()*0.9};});l.sort(function(a,b){return a.w-b.w;});var r=l.slice(0,n).map(function(x){return x.q;});r.forEach(function(q){S.seen[q.id]=(S.seen[q.id]||0)+1;});save();return r;}
+function mk4(c,others){var o=[c],i;for(i=0;i<others.length&&o.length<4;i++) if(o.indexOf(others[i])<0) o.push(others[i]);return shuf(o);}
+function calcQs(){
+ var out=[],a=rpick([15,20,25,30,35]),o1=mk4(50-a,[a,100-2*a,50,40,10,45]).map(function(x){return x+'%';});
+ out.push({t:'g',q:'ДНҚ молекуласында аденин '+a+'% болса, цитозин қанша пайыз?',o:o1,ans:(50-a)+'%',e:'А = Т = '+a+'%, ал Г + Ц = '+(100-2*a)+'%. Г = Ц болғандықтан, цитозин '+(50-a)+'%.',h:'Чаргафф ережесі: А = Т, Г = Ц, барлығы 100%.'});
+ var n=rpick([10,15,20,25,30]);
+ out.push({t:'m',q:'Ақуыз '+n+' амин қышқылынан тұрады. Оны кодтайтын иРНҚ бөлігінде нуклеотид қанша (стоп-кодонсыз)?',o:mk4(3*n,[n,2*n,6*n]).map(String),ans:String(3*n),e:'Бір амин қышқылы — 1 кодон, яғни 3 нуклеотид. '+n+' × 3 = '+(3*n)+'.',h:'Бір кодон неше нуклеотидтен тұрады?'});
+ var cr=rpick([['Аа','аа'],['Аа','Аа'],['АА','Аа']]);
+ out.push({t:'g',q:cr[0]+' × '+cr[1]+' будандастырудан ұрпақтың неше пайызы доминантты белгі көрсетеді?',o:['0%','25%','50%','75%','100%'],ans:(cr[0]==='Аа'&&cr[1]==='Аа')?'75%':(cr[0]==='Аа'?'50%':'100%'),e:'Пеннет торы бойынша доминантты белгі АА және Аа генотипінде көрінеді.',h:'Гаметаларды жазып, торды толтыр.'});
+ return shuf(out).slice(0,2).map(function(c,i){return {id:'calc'+i,t:c.t,d:3,q:c.q,o:c.o,a:[c.o.indexOf(c.ans)],e:c.e,h:c.h};});
+}
+function uq(a){var s={},o=[];a.forEach(function(x){if(!s[x]){s[x]=1;o.push(x);}});return o;}
+/* ---- BIO ---- */
+var BIO={fn:null,lv:0,
+ say:function(t){$('#bioMsg').textContent=t;$('#bio').classList.remove('min');$('#bioT').setAttribute('aria-expanded','true');},
+ setHint:function(f){this.fn=f;this.lv=0;},
+ hint:function(){if(!this.fn){this.say('Алдымен бөлмені немесе режимді таңда, сосын ишара сұра.');return;}this.lv++;this.say('💡 '+this.fn(this.lv));},
+ fact:function(){this.say('🔬 '+rpick(FACTS));}
+};
+/* ---- тапсырма қозғалтқыштары ---- */
+function hdr(box,t,sub){box.appendChild(el('h2','',t));if(sub) box.appendChild(el('p','sub',sub));}
+function nextBtn(box,label,fn){var r=el('div','row');var b=el('button','btn nx',label||'Жалғастыру →');b.type='button';b.onclick=fn;r.appendChild(b);box.appendChild(r);return b;}
+function hf(arr){return function(lv){return arr[Math.min(lv-1,arr.length-1)];};}
+function explore(box,sp,run,next){
+ hdr(box,sp.title,sp.intro);
+ var wrap=el('div','xw'),m=el('div','mw');m.innerHTML=sp.svg;wrap.appendChild(m);
+ var info=el('div','info');info.appendChild(el('b','','Бөлікті басыңыз'));info.appendChild(el('p','','Суреттегі бөліктерді басып, не екенін біліңіз.'));wrap.appendChild(info);box.appendChild(wrap);
+ var seen={},k=0,cnt=el('p','cnt'),chips=el('div','chips'),b;
+ function upd(){cnt.textContent='Зерттелді: '+k+' / '+sp.need.length;if(b) b.disabled=k<sp.need.length;}
+ function go(id){var pt=sp.parts[id];if(!pt) return;info.textContent='';info.appendChild(el('b','',pt[0]));info.appendChild(el('p','',pt[1]));
+  if(!seen[id]){seen[id]=1;if(sp.need.indexOf(id)>=0) k++;} m.querySelectorAll('[data-p="'+id+'"]').forEach(function(n){n.classList.add('seen');});var c=chips.querySelector('[data-c="'+id+'"]');if(c) c.classList.add('seen');upd();}
+ m.querySelectorAll('[data-p]').forEach(function(n){var id=n.getAttribute('data-p');n.setAttribute('tabindex','0');n.setAttribute('role','button');n.setAttribute('aria-label',sp.parts[id][0]);n.classList.add('hot');n.addEventListener('click',function(){go(id);});n.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go(id);}});});
+ sp.need.forEach(function(id){var c=el('button','chip',sp.parts[id][0]);c.type='button';c.setAttribute('data-c',id);c.onclick=function(){go(id);};chips.appendChild(c);});
+ box.appendChild(chips);box.appendChild(cnt);b=nextBtn(box,'Жалғастыру →',next);b.disabled=true;upd();
+ BIO.setHint(function(lv){var rest=sp.need.filter(function(i){return !seen[i];});if(!rest.length) return 'Бәрі зерттелді. Жалғастыра бер!';return lv===1?'Суреттегі түрлі-түсті бөліктерді бір-бірлеп бас. Әлі '+rest.length+' бөлік қалды.':'Төмендегі аттар тізімі де көмектеседі: оларды да басып көр.';});
+}
+function quiz(box,qs,run,next,title){
+ var i=0;
+ function show(){
+  box.textContent='';var q=qs[i],multi=q.a.length>1,done=false,sel={},removed={};
+  if(title&&i===0) {}
+  var bar=el('div','bar');bar.appendChild(el('span','',(title||'Сұрақ')+' · '+TOP[q.t]+' · '+DIFF[q.d]));bar.appendChild(el('span','pill',(i+1)+' / '+qs.length));box.appendChild(bar);
+  box.appendChild(el('p','q',q.q));if(multi) box.appendChild(el('p','sub','Бірнеше дұрыс жауап бар: барлығын таңдап, «Тексеру» бас.'));
+  var ops=el('div','opts');var items=shuf(q.o.map(function(t,k){return {t:t,k:k};})),btns=[];
+  function finish(ok){done=true;btns.forEach(function(x,ix){x.disabled=true;if(q.a.indexOf(items[ix].k)>=0) x.classList.add('ok');else if(x.classList.contains('sel')) x.classList.add('bad');});
+   rec(q.t,ok);if(!ok) run.errs++;var w=el('div','why');w.appendChild(el('b',ok?'ok':'bad',ok?'Дұрыс! ':'Қате. '));w.appendChild(document.createTextNode(q.e));box.appendChild(w);BIO.say(ok?'Жарайсың! '+q.e:'Қате болды, бірақ бұл — үйрену жолы. '+q.e);
+   if(chk) chk.remove();var nb=nextBtn(box,i+1<qs.length?'Келесі сұрақ →':'Жалғастыру →',function(){i++;if(i<qs.length) show();else next();});}
+  items.forEach(function(it,ix){var b=el('button','opt',it.t);b.type='button';b.onclick=function(){if(done) return;
+    if(multi){b.classList.toggle('sel');sel[it.k]=!sel[it.k];return;}
+    b.classList.add('sel');finish(q.a.indexOf(it.k)>=0);};btns.push(b);ops.appendChild(b);});
+  box.appendChild(ops);var chk=null;
+  if(multi){var r=el('div','row');chk=el('button','btn','Тексеру');chk.type='button';chk.onclick=function(){if(done) return;var ch=Object.keys(sel).filter(function(k){return sel[k];}).map(Number).sort();var ok=ch.length===q.a.length&&ch.every(function(v,ix){return v===q.a.slice().sort()[ix];});finish(ok);};r.appendChild(chk);box.appendChild(r);chk=r;}
+  BIO.setHint(function(lv){if(done) return 'Жауап берілді. Келесіге өт.';if(lv===1) return q.h||'Сұрақты баяу қайта оқы.';
+   if(multi) return 'Әр нұсқаны жеке тексер: «әрқашан», «тек» сияқты сөздерге мұқият бол.';
+   var wr=btns.map(function(b,ix){return ix;}).filter(function(ix){return q.a.indexOf(items[ix].k)<0&&!removed[ix];});if(!wr.length) return 'Енді нұсқалар аз қалды. Сенімді таңда!';var x=rpick(wr);removed[x]=1;btns[x].classList.add('off');btns[x].disabled=true;return 'Бір қате нұсқаны алып тастадым.';});
+ }
+ show();
+}
+function fill(box,sp,run,next){
+ hdr(box,sp.title,sp.intro);var left=sp.rows.length,list=el('div');box.appendChild(list);
+ sp.rows.forEach(function(r){var row=el('div','frow');var p=el('div','p',r.p);row.appendChild(p);var os=el('div','fos');
+  r.o.forEach(function(t){var b=el('button','fo',t);b.type='button';b.onclick=function(){if(row.classList.contains('done')) return;
+    if(t===r.a){b.classList.add('ok');row.classList.add('done');rec(sp.t,true);left--;BIO.say('Дұрыс!'+(r.e?' '+r.e:''));if(!left){BIO.say('Бәрі дұрыс! Жалғастыра аласың.');nextBtn(box,'Жалғастыру →',next);}}
+    else{b.classList.add('bad');b.disabled=true;run.errs++;rec(sp.t,false);BIO.say('Қате. '+(r.e||'Қайта ойланып көр.'));}};os.appendChild(b);});
+  row.appendChild(os);list.appendChild(row);});
+ BIO.setHint(hf(sp.h||['Әр жолды жеке қара.','Дұрыс емес нұсқа қызарады, қайталап көр.']));
+}
+function matchE(box,sp,run,next){
+ hdr(box,sp.title,sp.intro||'Сол жақтан терминді таңдап, оң жақтан сәйкес анықтаманы бас.');
+ var pairs=sp.pairs.map(function(p,i){return {l:p[0],r:p[1],id:i};}),L=pairs,R=shuf(pairs),sel=null,ok=0;
+ var g=el('div','mt'),cl=el('div'),cr=el('div');g.appendChild(cl);g.appendChild(cr);box.appendChild(g);var bl={};
+ L.forEach(function(o){var b=el('button','mi',o.l);b.type='button';bl[o.id]=b;b.onclick=function(){if(b.classList.contains('done')) return;Object.keys(bl).forEach(function(k){bl[k].classList.remove('sel');});sel=o.id;b.classList.add('sel');};cl.appendChild(b);});
+ R.forEach(function(o){var b=el('button','mi',o.r);b.type='button';b.onclick=function(){if(b.classList.contains('done')||sel===null) return;
+  if(sel===o.id){bl[sel].classList.remove('sel');bl[sel].classList.add('done');b.classList.add('done');ok++;rec(sp.t,true);sel=null;if(ok===pairs.length){BIO.say('Барлық жұп табылды!');nextBtn(box,'Жалғастыру →',next);}}
+  else{run.errs++;rec(sp.t,false);b.classList.add('shake');setTimeout(function(){b.classList.remove('shake');},350);BIO.say('Бұл жұп сәйкес келмейді. '+(sp.hint||'Анықтаманың мағынасын тағы бір ойланып көр.'));}};cr.appendChild(b);});
+ BIO.setHint(hf(['Ең оңай жұпты алдымен тап.','Қалған жұптарды сыртқы белгісі бойынша емес, мағынасы бойынша таңда.']));
+}
+function orderE(box,sp,run,next){
+ hdr(box,sp.title,sp.intro);var N=sp.steps.length,items=sp.steps.map(function(t,i){return {t:t,i:i};}),bank=shuf(items),slots=[],lock=[],k;for(k=0;k<N;k++){slots.push(null);lock.push(false);}
+ var zone=el('div');box.appendChild(zone);
+ function draw(){zone.textContent='';var c=el('div','ordcols'),c1=el('div'),c2=el('div');c1.appendChild(el('h4','','Сатылар (басыңыз)'));c2.appendChild(el('h4','','Дұрыс реттілік'));var o1=el('ol'),o2=el('ol');
+  bank.forEach(function(s){var li=el('li'),b=el('button','it',s.t);b.type='button';b.onclick=function(){var e=slots.indexOf(null);if(e<0) return;slots[e]=s;bank=bank.filter(function(x){return x!==s;});draw();};li.appendChild(b);o1.appendChild(li);});
+  if(!bank.length) o1.appendChild(el('li','it empty','Бәрі қойылды'));
+  slots.forEach(function(s,ix){var li=el('li'),b=el('button','it'+(lock[ix]?' ok':(s?'':' empty')));b.type='button';b.appendChild(el('span','n',String(ix+1)));b.appendChild(el('span','',s?s.t:'бос орын'));
+   b.onclick=function(){if(!s||lock[ix]) return;slots[ix]=null;bank.push(s);draw();};li.appendChild(b);o2.appendChild(li);});
+  c1.appendChild(o1);c2.appendChild(o2);c.appendChild(c1);c.appendChild(c2);zone.appendChild(c);
+  var row=el('div','row');if(lock.every(Boolean)){nextBtn(zone,'Жалғастыру →',next);return;}
+  var cb=el('button','btn','Тексеру');cb.type='button';cb.disabled=slots.indexOf(null)>=0;cb.onclick=function(){var good=0,wrong=0;slots.forEach(function(s,ix){if(lock[ix]) {good++;return;}if(s&&s.i===ix){lock[ix]=true;good++;rec(sp.t,true);}else if(s){wrong++;rec(sp.t,false);bank.push(s);slots[ix]=null;}});
+    if(wrong){run.errs++;BIO.say('Дұрыс орналасқаны: '+good+' / '+N+'. Дұрыс орындар жасыл болып қалды, қалғандарын қайта қой.');}else BIO.say('Тамаша! Реттілік дұрыс.');draw();};row.appendChild(cb);zone.appendChild(row);}
+ draw();BIO.setHint(hf(sp.h||['Процестің басы мен аяғын алдымен анықта.','Әр сатының алдында не болуы керек екенін ойла.']));
+}
+function placeE(box,sp,run,next){
+ hdr(box,sp.title,sp.intro);var wrap=el('div','xw'),m=el('div','mw');m.innerHTML=placeSVG();wrap.appendChild(m);var side=el('div');wrap.appendChild(side);box.appendChild(wrap);
+ var asg=SPOTS.map(function(){return -1;}),lock=SPOTS.map(function(){return false;}),names=shuf(SPOTS.map(function(s,i){return i;})),pc=-1,ps=-1;
+ var chips=el('div','chips'),clues=el('div','clues'),act=el('div');side.appendChild(el('p','sub','1) органоид атын таңда, 2) оның орнын (нөмірін) бас.'));side.appendChild(chips);side.appendChild(clues);side.appendChild(act);
+ function assign(){if(pc<0||ps<0) return;if(lock[ps]) {ps=-1;return;}asg[ps]=pc;pc=-1;ps=-1;draw();}
+ function draw(){chips.textContent='';clues.textContent='';act.textContent='';
+  names.forEach(function(ci){var b=el('button','chip'+(pc===ci?' sel':''),SPOTS[ci].n);b.type='button';b.disabled=asg.indexOf(ci)>=0;b.onclick=function(){pc=ci;assign();draw();};chips.appendChild(b);});
+  SPOTS.forEach(function(s,i){var r=el('div','clue');r.appendChild(el('span','no',String(i+1)));r.appendChild(el('span','tx',s.c));var b=el('button','chip'+(ps===i?' sel':'')+(lock[i]?' seen':''),asg[i]>=0?SPOTS[asg[i]].n:'— орынды таңда —');b.type='button';b.onclick=function(){if(lock[i]) return;if(asg[i]>=0){asg[i]=-1;}ps=i;assign();draw();};r.appendChild(b);clues.appendChild(r);
+   var c=m.querySelector('#sp'+i);if(c) c.setAttribute('fill',lock[i]?'#b7e4c7':(asg[i]>=0?'#fde8b0':(ps===i?'#cfeee6':'#fff')));});
+  if(lock.every(Boolean)){nextBtn(act,'Жалғастыру →',next);return;}
+  var cb=el('button','btn','Тексеру');cb.type='button';cb.disabled=asg.some(function(v,i){return v<0&&!lock[i];});cb.onclick=function(){var w=0;asg.forEach(function(v,i){if(lock[i]) return;if(v===i){lock[i]=true;rec(sp.t,true);}else{w++;rec(sp.t,false);asg[i]=-1;}});if(w){run.errs++;BIO.say('Қателесулер: '+w+'. Дұрыс орналасқандары жасыл болып қалды, қалғандарын қайта қой.');}else BIO.say('Барлық органоид өз орнында!');draw();};act.appendChild(el('div','row')).appendChild(cb);}
+ m.querySelectorAll('[data-s]').forEach(function(g){var i=Number(g.getAttribute('data-s'));function go(){if(lock[i]) return;if(asg[i]>=0) asg[i]=-1;ps=i;assign();draw();}g.addEventListener('click',go);g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});});
+ draw();BIO.setHint(hf(['Анықтамадағы негізгі сөзге назар аудар: «энергия», «ақуыз», «ыдырату».','Ең сенімді органоидтен баста, қалғандары өздігінен орнына түседі.']));
+}
+function stepper(box,sp,run,next){
+ hdr(box,sp.title,sp.intro);var wrap=el('div','xw'),m=el('div','mw');m.innerHTML=sp.svg;wrap.appendChild(m);var info=el('div','info');wrap.appendChild(info);box.appendChild(wrap);
+ var cur=0,b;function show(){m.querySelectorAll('.st').forEach(function(n){if(Number(n.getAttribute('data-step'))<=cur) n.classList.add('on');else n.classList.remove('on');});info.textContent='';if(cur){info.appendChild(el('b','',cur+' / '+sp.steps.length+'-кезең'));info.appendChild(el('p','',sp.steps[cur-1]));}else{info.appendChild(el('b','','Фотосинтез'));info.appendChild(el('p','','«Келесі кезең» түймесін басып, процесті бақыла.'));}}
+ var r=el('div','row');b=el('button','btn','Келесі кезең ▶');b.type='button';b.onclick=function(){if(cur<sp.steps.length){cur++;show();BIO.say(sp.steps[cur-1]);}if(cur>=sp.steps.length){b.disabled=true;nextBtn(box,'Жалғастыру →',next);}};r.appendChild(b);box.appendChild(r);show();
+ BIO.setHint(hf(['Суретті мұқият қара: нелер енеді, нелер шығады?','Алдымен жарық жапыраққа түседі.']));
+}
+/* ---- бөлмелер ---- */
+var ROOMS=[
+{id:'c',t:'c',n:'Жасуша зертханасы',e:'🧫',d:'Жасуша моделін зертте, органоидтерді орнына қой.',badge:'cell',stages:[
+ {n:'Зерттеу',say:'Қош келдің! Мен BIO. Жасуша моделіндегі бөліктерді бас, олардың қызметін біл.',f:function(b,r,n){explore(b,{title:'Жасуша моделі',intro:'Әр органоидты басып, атауы мен қызметін оқы.',svg:cellSVG(),parts:CELLP,need:['nuc','mit','er','golgi','rib','lys','mem','cyt']},r,n);}},
+ {n:'Орналастыру',say:'Енді органоидтерді өз орнына қой. Алдымен анықтаманы оқы.',f:function(b,r,n){placeE(b,{title:'Органоидтерді орналастыр',intro:'Нөмірленген орындарға органоидтердің атын қой.',t:'c'},r,n);}},
+ {n:'Есікті аш',say:'Есік құлпын ашу үшін жасушаға қатысты сұрақтарға жауап бер.',f:function(b,r,n){quiz(b,pickQ(function(q){return q.t==='c';},3),r,n,'Есік құлпы');}}]},
+{id:'g',t:'g',n:'Генетикалық зертхана',e:'🧬',d:'ДНҚ моделі, негіздер жұбы, Пеннет торы.',badge:'gen',stages:[
+ {n:'ДНҚ моделі',say:'Бұл — ДНҚ қос спиралі. Негіздер жұбын басып көр.',f:function(b,r,n){explore(b,{title:'ДНҚ қос спиралі',intro:'Қант–фосфат қаңқасын және негіздер жұптарын бас.',svg:helixSVG(),parts:DNAP,need:['at','gc','bb']},r,n);}},
+ {n:'Негіздерді сәйкестендір',say:'ДНҚ-ның бір тізбегі берілген. Екінші тізбекті комплементарлық ережесімен құрастыр.',f:function(b,r,n){var C={A:'T',T:'A',G:'C',C:'G'},seq=[];for(var i=0;i<6;i++) seq.push(rpick(['A','T','G','C']));
+   fill(b,{t:'g',title:'Комплементарлы тізбекті жаз',intro:'Бірінші тізбек: '+seq.join(' ')+'. Әр негізге сәйкес жұпты таңда.',rows:seq.map(function(s){return {p:'Негіз '+s+' → жұбы?',o:['A','T','G','C'],a:C[s],e:'А–Т, Г–Ц жұптасады.'};}),h:['А тек Т-мен, Г тек Ц-мен жұптасады.','Жұптың екінші мүшесін ойша қарсы қой.']},r,n);}},
+ {n:'Пеннет торы',say:'Ата-аналардың гаметаларын біріктіріп, торды толтыр. Одан кейін пайызды есепте.',f:function(b,r,n){var cs=rpick([['Аа','Аа'],['Аа','аа'],['АА','Аа']]),rows=[],cnt=0,rec0=0,ga=cs[0].split(''),gb=cs[1].split('');
+   function gt(x,y){return x===y?x+y:(x==='А'?x+y:y+x);}
+   ga.forEach(function(x){gb.forEach(function(y){var g=gt(x,y);if(g!=='аа') cnt++;if(g==='аа') rec0++;rows.push({p:'Ұяшық: ♀ '+x+' × ♂ '+y,o:['АА','Аа','аа'],a:g,e:'Гаметаларды біріктір: доминантты (А) әрпі алдымен жазылады.'});});});
+   var pp=function(v){return (v*25)+'%';},os=['0%','25%','50%','75%','100%'];
+   rows.push({p:'Доминантты белгі көрсететін ұрпақ үлесі (АА + Аа)?',o:os,a:pp(cnt),e:'4 ұяшықтың '+cnt+'-інде доминантты ген бар.'});
+   rows.push({p:'Рецессивті (аа) ұрпақ үлесі?',o:os,a:pp(rec0),e:'4 ұяшықтың '+rec0+'-і ғана аа.'});
+   fill(b,{t:'g',title:'Пеннет торы: '+cs[0]+' × '+cs[1],intro:'А — доминантты (сары бұршақ), а — рецессивті (жасыл бұршақ). Ата-аналар: '+cs[0]+' × '+cs[1]+'.',rows:rows,h:['Әр жолда екі гаметаны қос.','Бұршақ жасыл болу үшін екі рецессивті аллель (аа) керек.']},r,n);}},
+ {n:'Есікті аш',say:'Соңғы сынақ: генетика сұрақтары.',f:function(b,r,n){quiz(b,pickQ(function(q){return q.t==='g';},3),r,n,'Есік құлпы');}}]},
+{id:'b',t:'b',n:'Адам ағзасы зертханасы',e:'🫀',d:'Мүшелерді зертте, жүйелерді сәйкестендір, рефлекс доғасын құрастыр.',badge:'anat',stages:[
+ {n:'Анатомиялық модель',say:'Мүшені басып, оның атауы мен қызметін оқы.',f:function(b,r,n){explore(b,{title:'Адам денесінің моделі',intro:'Әр мүшені басыңыз.',svg:bodySVG(),parts:BODYP,need:['brain','lungs','heart','stomach','liver','gut','kid']},r,n);}},
+ {n:'Жүйелерді сәйкестендір',say:'Ағза жүйесін оның мүшелерімен жұптастыр.',f:function(b,r,n){matchE(b,{t:'b',title:'Жүйелер мен мүшелер',pairs:[['Қан айналым жүйесі','Жүрек және қан тамырлары'],['Тыныс алу жүйесі','Өкпе және тыныс жолдары'],['Ас қорыту жүйесі','Асқазан және ішектер'],['Зәр шығару жүйесі','Бүйрек және қуық'],['Жүйке жүйесі','Ми және жұлын'],['Тірек-қимыл жүйесі','Қаңқа және бұлшықеттер']]},r,n);}},
+ {n:'Рефлекс доғасы',say:'Рефлекс доғасының сатыларын дұрыс ретпен құрастыр.',f:function(b,r,n){orderE(b,{t:'b',title:'Рефлекс доғасын құрастыр',intro:'Мысалы: қол ыстық затқа тиіп, тез тартылады.',steps:['Рецептор тітіркенуді қабылдайды','Сезімтал нейрон импульсті жұлынға жеткізеді','Жұлындағы орталық сигналды өңдейді','Қозғалтқыш нейрон импульсті жұмыс органға жібереді','Жұмыс орган (бұлшықет) жауап қайтарады']},r,n);}},
+ {n:'Есікті аш',say:'Соңғы сынақ: адам ағзасы сұрақтары.',f:function(b,r,n){quiz(b,pickQ(function(q){return q.t==='b';},3),r,n,'Есік құлпы');}}]},
+{id:'p',t:'p',n:'Өсімдіктер зертханасы',e:'🌿',d:'Өсімдік құрылысы, фотосинтез анимациясы, ұлпалар.',badge:'bot',stages:[
+ {n:'Өсімдік моделі',say:'Өсімдіктің тамыры, сабағы, жапырағы мен гүлін басып көр.',f:function(b,r,n){explore(b,{title:'Өсімдік құрылысы',intro:'Әр мүшені басыңыз.',svg:plantSVG(),parts:PLANTP,need:['root','stem','leaf','flower']},r,n);}},
+ {n:'Мүшелерді анықта',say:'Қызметіне қарап мүшені тап.',f:function(b,r,n){var o=['Тамыр','Сабақ','Жапырақ','Гүл'];fill(b,{t:'p',title:'Қай мүше?',rows:[{p:'Суды сіңіріп, өсімдікті топыраққа бекітеді',o:o,a:'Тамыр'},{p:'Жапырақты көтеріп, заттарды тасымалдайды',o:o,a:'Сабақ'},{p:'Фотосинтез жүретін негізгі мүше',o:o,a:'Жапырақ'},{p:'Жыныстық жолмен көбею мүшесі',o:o,a:'Гүл'}],h:['Қызметін мүшенің орналасуымен байланыстыр.']},r,n);}},
+ {n:'Фотосинтез',say:'Фотосинтез анимациясын кезең-кезеңімен қара.',f:function(b,r,n){stepper(b,{title:'Фотосинтез',intro:'Жарықта жапырақта органикалық зат түзіледі.',svg:photoSVG(),steps:['Жарық энергиясын жапырақтағы хлорофилл жұтады.','Тамыр суды (Н₂О) сіңіреді, ол сабақ арқылы жапыраққа көтеріледі.','Жапырақ устьица арқылы көмірқышқыл газын (СО₂) қабылдайды.','Глюкоза (С₆Н₁₂О₆) түзіледі және оттегі (О₂) бөлінеді.']},r,function(){
+    var bx=$('#stageBox');bx.textContent='';fill(bx,{t:'p',title:'Фотосинтез: тексеру',rows:[{p:'6СО₂ + 6Н₂О + жарық → С₆Н₁₂О₆ + ?',o:['6О₂','6СО₂','6Н₂','6N₂'],a:'6О₂',e:'Оттегі су молекулаларынан бөлінеді.'},{p:'Жарық энергиясын жұтатын пигмент?',o:['Хлорофилл','Гемоглобин','Инсулин','Меланин'],a:'Хлорофилл'},{p:'Газдар жапыраққа қай құрылым арқылы кіреді?',o:['Устьица','Тамыр түгі','Камбий','Сүрек'],a:'Устьица'}]},r,n);});}},
+ {n:'Ұлпалар',say:'Ұлпаларды қызметімен сәйкестендір.',f:function(b,r,n){matchE(b,{t:'p',title:'Ұлпалар мен қызметі',pairs:[['Меристема','Бөлініп, жаңа жасуша түзеді'],['Ксилема','Суды минералдармен жоғары жеткізеді'],['Флоэма','Органикалық заттарды жапырақтан басқа мүшеге жеткізеді'],['Механикалық ұлпа','Өсімдікке беріктік береді'],['Эпидермис','Ішкі ұлпаларды қорғайды'],['Ассимиляциялық ұлпа','Фотосинтез жүретін жасушалар']]},r,n);}},
+ {n:'Есікті аш',say:'Соңғы сынақ: өсімдіктер.',f:function(b,r,n){quiz(b,pickQ(function(q){return q.t==='p';},3),r,n,'Есік құлпы');}}]},
+{id:'m',t:'m',n:'Молекулалық биология зертханасы',e:'⚗️',d:'Транскрипция, трансляция, кодондар, ақуыз синтезі.',badge:'mol',stages:[
+ {n:'Ақуыз жолы',say:'ДНҚ → иРНҚ → ақуыз. Әр қатысушыны бас.',f:function(b,r,n){explore(b,{title:'Ақуыз биосинтезінің сызбасы',intro:'Қатысушыларды басып, рөлін біл.',svg:molSVG(),parts:MOLP,need:['dna','mrna','rib','trna','prot']},r,n);}},
+ {n:'Транскрипция',say:'ДНҚ-ның матрицалық тізбегінен иРНҚ құрастыр. РНҚ-да тимин жоқ!',f:function(b,r,n){var C={A:'U',T:'A',G:'C',C:'G'},seq=[];for(var i=0;i<6;i++) seq.push(rpick(['A','T','G','C']));
+   fill(b,{t:'m',title:'ДНҚ → иРНҚ',intro:'ДНҚ тізбегі: '+seq.join(' ')+'. Әр нуклеотидке сәйкес иРНҚ нуклеотидін таңда.',rows:seq.map(function(s){return {p:'ДНҚ: '+s+' → иРНҚ?',o:['A','U','G','C'],a:C[s],e:'А→U, Т→А, Г→Ц, Ц→Г. РНҚ-да тимин жоқ, орнында урацил.'};}),h:['РНҚ-да Т жоқ, оның орнына U тұрады.','ДНҚ-ның А негізіне РНҚ-да U сәйкес келеді.']},r,n);}},
+ {n:'Трансляция',say:'иРНҚ кодондарын амин қышқылына аудар. Кестені қолдан.',f:function(b,r,n){var T={AUG:'Met',UUU:'Phe',GGC:'Gly',GCU:'Ala',AAA:'Lys',UCU:'Ser',GAA:'Glu',CUG:'Leu',UAA:'Стоп'},ks=Object.keys(T),vs=ks.map(function(k){return T[k];}),cd=shuf(ks.filter(function(k){return k!=='UAA';})).slice(0,4).concat(['UAA']);
+   var tb=ks.map(function(k){return k+'='+T[k];}).join(' · ');
+   fill(b,{t:'m',title:'Кодондарды аудар',intro:'Кодон кестесі: '+tb,rows:cd.map(function(c){var wr=shuf(vs.filter(function(v){return v!==T[c];})).slice(0,3);return {p:'Кодон '+c+' → ?',o:shuf(wr.concat([T[c]])),a:T[c],e:'Кестеге қара: '+c+' = '+T[c]+'.'};}),h:['Кестеден кодонды іздеп тап.','Стоп-кодон амин қышқылын кодтамайды, ол трансляцияны тоқтатады.']},r,n);}},
+ {n:'Кодондарды орналастыр',say:'Пептидке сәйкес иРНҚ кодондарын дұрыс ретпен қой.',f:function(b,r,n){orderE(b,{t:'m',title:'иРНҚ-ны құрастыр',intro:'Пептид: Met – Phe – Gly – Стоп. (AUG = Met, UUU = Phe, GGC = Gly, UAA = Стоп). Кодондарды ретімен қой.',steps:['AUG','UUU','GGC','UAA'],h:['Трансляция әрқашан AUG (старт) кодонынан басталады.','Стоп-кодон соңында тұрады.']},r,n);}},
+ {n:'Ақуыз синтезінің моделі',say:'Ақуыз биосинтезінің сатыларын ретімен құрастыр.',f:function(b,r,n){orderE(b,{t:'m',title:'Ақуыз биосинтезі',steps:['ДНҚ-ның бір тізбегінде иРНҚ синтезделеді (транскрипция)','иРНҚ ядродан цитоплазмаға шығады','иРНҚ рибосомамен қосылады','тРНҚ амин қышқылдарын рибосомаға әкеледі','Амин қышқылдары қосылып ақуыз тізбегі түзіледі (трансляция)']},r,n);}},
+ {n:'Есікті аш',say:'Соңғы сынақ: молекулалық биология.',f:function(b,r,n){quiz(b,pickQ(function(q){return q.t==='m';},3),r,n,'Есік құлпы');}}]}
+];
+var BADGES=[
+ {id:'cell',e:'🔬',n:'Жасуша маманы',h:'Жасуша зертханасын аяқта',t:function(){return !!S.rooms.c;}},
+ {id:'gen',e:'🧬',n:'Генетик',h:'Генетикалық зертхананы аяқта',t:function(){return !!S.rooms.g;}},
+ {id:'anat',e:'🫀',n:'Анатом',h:'Адам ағзасы зертханасын аяқта',t:function(){return !!S.rooms.b;}},
+ {id:'bot',e:'🌿',n:'Ботаник',h:'Өсімдіктер зертханасын аяқта',t:function(){return !!S.rooms.p;}},
+ {id:'mol',e:'⚗️',n:'Молекула шебері',h:'Молекулалық биология зертханасын аяқта',t:function(){return !!S.rooms.m;}},
+ {id:'legend',e:'🏆',n:'Зертхана аңызы',h:'Барлық 5 зертхананы аяқта',t:function(){return ROOMS.every(function(r){return S.rooms[r.id];});}},
+ {id:'perfect',e:'💎',n:'Мінсіз нәтиже',h:'Барлық бөлмені қатесіз өт',t:function(){return ROOMS.every(function(r){return S.rooms[r.id]&&S.rooms[r.id].perfect;});}},
+ {id:'fast',e:'⚡',n:'Жедел ой',h:'«Уақытқа қарсы» режимінде 100 ұпай жина',t:function(){return S.modes.ta>=100;}},
+ {id:'det',e:'🕵️',n:'Детектив',h:'3 жағдайды дұрыс шеш',t:function(){return S.modes.det>=3;}},
+ {id:'boss',e:'👑',n:'Босс жеңімпазы',h:'Босс деңгейін жең',t:function(){return S.modes.boss>=1;}},
+ {id:'auth',e:'✍️',n:'Тапсырма авторы',h:'Базаға 3 өз тапсырмаңды қос',t:function(){return S.custom.length>=3;}}
+];
+function checkBadges(){BADGES.forEach(function(b){if(!S.badges[b.id]&&b.t()){S.badges[b.id]=Date.now();toast('🏅 Жаңа марапат: '+b.e+' '+b.n);}});save();}
+/* ---- көріністер ---- */
+var view=$('#view'),timer=null,tab='rooms';
+function clearT(){if(timer){clearInterval(timer);timer=null;}}
+function setTab(t){clearT();tab=t;document.querySelectorAll('.tab').forEach(function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-t')===t));});BIO.setHint(null);({rooms:vRooms,modes:vModes,me:vMe,badges:vBadges,bank:vBank})[t]();}
+function vRooms(){view.textContent='';BIO.say('Сәлем! Мен BIO. Зертхана таңда, мен ишара беріп, қызық деректер айтамын.');
+ view.appendChild(el('p','sub','Әр зертханада модельді зертте, тапсырмаларды орында. Барлық тапсырма аяқталғанда есік ашылады.')).style.marginTop='16px';
+ var g=el('div','grid');ROOMS.forEach(function(r){var st=S.rooms[r.id],c=el('button','card'+(st?' done':''));c.type='button';c.appendChild(el('span','em',st?'🔓':r.e));c.appendChild(el('h3','',r.n));c.appendChild(el('p','',r.d));
+  var tg=el('div','tags');tg.appendChild(el('span','',r.stages.length+' кезең'));tg.appendChild(el('span','',TOP[r.t]));c.appendChild(tg);c.appendChild(el('span','st',st?(st.perfect?'✨ Қатесіз аяқталды':'Аяқталды · қайта өту →'):'Бастау →'));c.onclick=function(){runRoom(r);};g.appendChild(c);});view.appendChild(g);}
+function runRoom(r){clearT();var run={errs:0,i:0};BIO.setHint(null);
+ function step(){view.textContent='';var top=el('div','rtop'),bk=el('button','back','← Зертханалар');bk.type='button';bk.onclick=function(){setTab('rooms');};top.appendChild(bk);top.appendChild(el('h2','',r.e+' '+r.n));var ds=el('div','dots');r.stages.forEach(function(s,i){ds.appendChild(el('i',i<run.i?'on':(i===run.i?'cur':'')));});top.appendChild(ds);view.appendChild(top);
+  var box=el('div','panel');box.id='stageBox';view.appendChild(box);var st=r.stages[run.i];BIO.say(st.say);box.appendChild(el('div','bar')).appendChild(el('span','','Кезең '+(run.i+1)+' / '+r.stages.length+' · '+st.n));
+  var inner=el('div');box.appendChild(inner);box.id='';inner.id='stageBox';
+  try{st.f(inner,run,function(){run.i++;if(run.i<r.stages.length) step();else finish();});}catch(e){inner.appendChild(el('p','','Қате орын алды. Басқа кезеңге өтіп көріңіз.'));}
+  try{view.scrollIntoView({block:'start'});}catch(e){}}
+ function finish(){var pf=run.errs===0,old=S.rooms[r.id]||{};S.rooms[r.id]={perfect:pf||!!old.perfect,best:old.best==null?run.errs:Math.min(old.best,run.errs)};gain(50+(pf?30:0));hist(r.n,'Аяқталды · қате: '+run.errs);save();checkBadges();
+  view.textContent='';var p=el('div','panel center');p.appendChild(el('h2','',r.n+' — есік ашылды!'));var dw=el('div','doorw');dw.innerHTML='<svg viewBox="0 0 150 200" aria-hidden="true"><rect x="10" y="10" width="130" height="185" rx="6" fill="#2b3a37"/><rect class="door" x="10" y="10" width="130" height="185" rx="6" fill="#c08a4a" stroke="#7a5320" stroke-width="4"/><circle cx="120" cy="105" r="6" fill="#f6c244"/></svg>';p.appendChild(dw);
+  p.appendChild(el('p','',pf?'Қатесіз өттің! +80 XP':'Қателер: '+run.errs+'. +50 XP. Қатесіз өтіп, қосымша 30 XP ал.'));
+  BIO.say(pf?'Ғажап! Бір де қате жоқ. '+rpick(FACTS):'Есік ашылды! '+rpick(FACTS));
+  var rw=el('div','row');rw.style.justifyContent='center';var b1=el('button','btn','Зертханалар');b1.type='button';b1.onclick=function(){setTab('rooms');};var b2=el('button','btn sec','Кабинет');b2.type='button';b2.onclick=function(){setTab('me');};rw.appendChild(b1);rw.appendChild(b2);p.appendChild(rw);view.appendChild(p);setTimeout(function(){dw.classList.add('open');},150);}
+ step();}
+/* режимдер */
+function vModes(){view.textContent='';BIO.say('Қосымша режимдер: жылдамдық, ойлау және ҰБТ деңгейі.');var g=el('div','grid');
+ [['⏱️','Уақытқа қарсы','60 секундта мүмкіндігінше көп сұраққа жауап бер. Әр дұрыс жауап — 10 ұпай.','Үздік: '+S.modes.ta+' ұпай',startTA],['🕵️','Биологиялық детектив','Жағдайды зертте, деректерді ашып, қорытынды жаса.','Шешілген: '+S.modes.det,startDet],['👑','Босс деңгейі','8 күрделі тапсырма: бірнеше дұрыс жауап, есеп, логика. Жеңу үшін 6 дұрыс керек.','Жеңіс: '+S.modes.boss+' · үздік: '+S.modes.bossBest+'/8',startBoss]].forEach(function(m){var c=el('button','card');c.type='button';c.appendChild(el('span','em',m[0]));c.appendChild(el('h3','',m[1]));c.appendChild(el('p','',m[2]));c.appendChild(el('span','st',m[3]+' · Бастау →'));c.onclick=m[4];g.appendChild(c);});view.appendChild(g);}
+function modeTop(title){view.textContent='';var top=el('div','rtop'),bk=el('button','back','← Режимдер');bk.type='button';bk.onclick=function(){setTab('modes');};top.appendChild(bk);top.appendChild(el('h2','',title));view.appendChild(top);var p=el('div','panel');view.appendChild(p);return p;}
+function startTA(){clearT();var p=modeTop('⏱️ Уақытқа қарсы'),qs=pickQ(function(q){return q.d<=2&&q.a.length===1;},40),i=0,sc=0,ok=0,n=0,t=60,busy=false;BIO.setHint(null);
+ BIO.say('Дайынсың ба? Бірінші жауапты басқанда уақыт жүре бастайды.');var started=false;
+ var tm=el('div','timer','60 с'),box=el('div');p.appendChild(tm);p.appendChild(el('p','cnt','Ұпай: 0')).id='taSc';p.appendChild(box);
+ function end(){clearT();var best=sc>S.modes.ta;if(best) S.modes.ta=sc;gain(Math.round(sc/2));hist('Уақытқа қарсы','Ұпай: '+sc+' ('+ok+'/'+n+')');save();checkBadges();p.textContent='';p.classList.add('center');p.appendChild(el('h2','','Уақыт аяқталды!'));p.appendChild(el('div','big',sc+' ұпай'));p.appendChild(el('p','','Дұрыс жауап: '+ok+' / '+n+(best?'. Жаңа рекорд! 🎉':'. Үздік нәтиже: '+S.modes.ta)));BIO.say('Тамаша жарыс! '+rpick(FACTS));var r=el('div','row');r.style.justifyContent='center';var b=el('button','btn','Қайта ойнау');b.type='button';b.onclick=startTA;var b2=el('button','btn sec','Режимдер');b2.type='button';b2.onclick=function(){setTab('modes');};r.appendChild(b);r.appendChild(b2);p.appendChild(r);}
+ function show(){box.textContent='';busy=false;if(i>=qs.length) qs=qs.concat(pickQ(function(q){return q.d<=2&&q.a.length===1;},40));var q=qs[i];box.appendChild(el('div','bar')).appendChild(el('span','',TOP[q.t]+' · '+DIFF[q.d]));box.appendChild(el('p','q',q.q));var ops=el('div','opts');
+  shuf(q.o.map(function(t,k){return {t:t,k:k};})).forEach(function(it){var b=el('button','opt',it.t);b.type='button';b.onclick=function(){if(busy||t<=0) return;if(!started){started=true;timer=setInterval(function(){t--;tm.textContent=t+' с';if(t<=10) tm.classList.add('low');if(t<=0) end();},1000);}
+   busy=true;n++;var g=q.a.indexOf(it.k)>=0;rec(q.t,g);if(g){sc+=10;ok++;b.classList.add('ok');}else{b.classList.add('bad');BIO.say(q.e);}$('#taSc').textContent='Ұпай: '+sc;i++;setTimeout(function(){if(t>0) show();},g?250:900);};ops.appendChild(b);});box.appendChild(ops);}
+ show();}
+function startDet(){clearT();var p=modeTop('🕵️ Биологиялық детектив'),cs=shuf(CASES).slice(0,3),i=0,good=0;BIO.setHint(null);
+ function show(){p.textContent='';var c=cs[i],opened=1,done=false;p.appendChild(el('div','bar')).appendChild(el('span','',TOP[c.t]+' · Жағдай '+(i+1)+' / '+cs.length));p.appendChild(el('h2','',c.n));var ev=el('div','evid'),ctl=el('div'),res=el('div');p.appendChild(ev);p.appendChild(ctl);p.appendChild(res);
+  function draw(){ev.textContent='';c.cl.slice(0,opened).forEach(function(x,k){ev.appendChild(el('div','',(k+1)+'-дерек: '+x));});ctl.textContent='';
+   if(opened<c.cl.length){var b=el('button','btn sec','🔎 Келесі деректі ашу');b.type='button';b.onclick=function(){opened++;draw();BIO.say('Жаңа дерек ашылды. Бұрынғылармен салыстыр.');};ctl.appendChild(b);}
+   if(opened>=2&&!done){ctl.appendChild(el('p','q','Қорытындың қандай?'));var ops=el('div','opts'),it=shuf(c.o.map(function(t,k){return {t:t,k:k};}));it.forEach(function(x){var b=el('button','opt',x.t);b.type='button';b.onclick=function(){if(done) return;done=true;var ok=x.k===c.a;rec(c.t,ok);if(ok) good++;ops.querySelectorAll('.opt').forEach(function(bb,ix){bb.disabled=true;if(it[ix].k===c.a) bb.classList.add('ok');});if(!ok) b.classList.add('bad');var w=el('div','why');w.appendChild(el('b',ok?'ok':'bad',ok?'Дұрыс қорытынды! ':'Қате қорытынды. '));w.appendChild(document.createTextNode(c.e));res.appendChild(w);BIO.say(ok?'Керемет бақылау! '+c.e:c.e);
+    nextBtn(res,i+1<cs.length?'Келесі жағдай →':'Нәтижені көру',function(){i++;if(i<cs.length) show();else fin();});};ops.appendChild(b);});ctl.appendChild(ops);}}
+  draw();BIO.setHint(function(lv){if(opened<c.cl.length) return 'Қорытынды жасамас бұрын барлық деректі аш. Әр дерек ықтимал себептерді азайтады.';return lv<3?'Қай процесс/мүше деректердің бәріне сай келеді? Қарама-қайшы келетін нұсқаны сызып таста.':'Дерек бойынша «не жұмыс істейді, не істемейді» деп бөл. Қалғаны — бұзылған буын.';});}
+ function fin(){S.modes.det+=good;gain(good*15);hist('Детектив','Шешілді: '+good+' / '+cs.length);save();checkBadges();p.textContent='';p.classList.add('center');p.appendChild(el('h2','','Тергеу аяқталды'));p.appendChild(el('div','big',good+' / '+cs.length));p.appendChild(el('p','','Дұрыс шешілген жағдайлар. +'+(good*15)+' XP'));var r=el('div','row');r.style.justifyContent='center';var b=el('button','btn','Тағы бір тергеу');b.type='button';b.onclick=startDet;r.appendChild(b);p.appendChild(r);}
+ show();}
+function startBoss(){clearT();var p=modeTop('👑 Босс деңгейі');BIO.setHint(null);
+ var multi=pickQ(function(q){return q.a.length>1;},3),hard=pickQ(function(q){return q.d===3&&q.a.length===1;},3),qs=shuf(multi.concat(hard).concat(calcQs())),sc=0;BIO.say('Босс деңгейі: күрделі сұрақтар. Жеңу үшін 6 дұрыс жауап керек. Ишара сұрауға болады.');
+ var run={errs:0};p.appendChild(el('p','sub','8 тапсырма: бірнеше дұрыс жауабы бар сұрақтар, есептер және логикалық сұрақтар.'));var box=el('div');p.appendChild(box);
+ quiz(box,qs,run,function(){var w=qs.length-run.errs;sc=w;var win=w>=6;if(win) S.modes.boss++;if(w>S.modes.bossBest) S.modes.bossBest=w;gain(w*20+(win?50:0));hist('Босс деңгейі',(win?'Жеңіс':'Жеңілу')+': '+w+' / '+qs.length);save();checkBadges();
+  p.textContent='';p.classList.add('center');p.appendChild(el('h2','',win?'Боссты жеңдің! 👑':'Босс әзірге мықты'));p.appendChild(el('div','big',w+' / '+qs.length));p.appendChild(el('p','',win?'Керемет! +'+(w*20+50)+' XP':'Жеңу үшін 6 дұрыс жауап керек. Кабинеттен қайталауға тиісті тақырыптарды қара.'));BIO.say(win?'Сен нағыз зертхана маманысың!':'Қиын болды ғой. Қателерді қарап, қайта көр.');var r=el('div','row');r.style.justifyContent='center';var b=el('button','btn','Қайта ойнау');b.type='button';b.onclick=startBoss;r.appendChild(b);p.appendChild(r);},'Босс');}
+/* кабинет */
+function vMe(){view.textContent='';BIO.say('Мынау — сенің кабинетің: XP, марапаттар, тақырыптар бойынша нәтиже.');var pr=profile(),li=lvl(),nx=LV[li+1];
+ var pn=el('div','panel');var h=el('div');h.style.cssText='display:flex;gap:14px;align-items:center;flex-wrap:wrap';var av=el('div','',pr.av||'🦉');av.style.cssText='font-size:40px;width:64px;height:64px;border-radius:18px;background:var(--accent-soft);display:grid;place-items:center';h.appendChild(av);var mm=el('div');mm.style.flex='1 1 220px';mm.appendChild(el('h2','',pr.name||'Оқушы'));mm.appendChild(el('p','sub',(li+1)+'-деңгей · '+LV[li][1]+' · '+S.xp+' XP'+(nx?' (келесіге '+(nx[0]-S.xp)+' XP)':'')));var xb=el('div','xpb'),xi=el('i');xi.style.width=(nx?Math.round((S.xp-LV[li][0])/(nx[0]-LV[li][0])*100):100)+'%';xb.appendChild(xi);mm.appendChild(xb);h.appendChild(mm);pn.appendChild(h);var pe=el('div');pe.id='profE';pn.appendChild(pe);view.appendChild(pn);
+ if(window.Prof) Prof.mount(pe,false);
+ var gr=el('div','me');gr.style.marginTop='16px';
+ var a=el('div','panel');a.appendChild(el('h3','','Миссиялар'));var l1=el('ul','list');ROOMS.forEach(function(r){var s=S.rooms[r.id];var li2=el('li');li2.appendChild(el('span','',(s?'✅ ':'⬜ ')+r.n));li2.appendChild(el('small','',s?(s.perfect?'қатесіз ✨':'аяқталды'):'әлі өтпеді'));l1.appendChild(li2);});
+ [['⏱️ Уақытқа қарсы',S.modes.ta?'үздік '+S.modes.ta:'әлі ойналмады'],['🕵️ Детектив',S.modes.det?'шешілген: '+S.modes.det:'әлі ойналмады'],['👑 Босс деңгейі',S.modes.boss?'жеңіс: '+S.modes.boss:'әлі жеңілмеді']].forEach(function(m){var li2=el('li');li2.appendChild(el('span','',m[0]));li2.appendChild(el('small','',m[1]));l1.appendChild(li2);});a.appendChild(l1);gr.appendChild(a);
+ var b=el('div','panel');b.appendChild(el('h3','','Тақырыптар бойынша нәтиже'));Object.keys(TOP).forEach(function(k){var s=S.stats[k]||{ok:0,n:0},pc=s.n?Math.round(s.ok/s.n*100):0;var r=el('div','tr');r.appendChild(el('span','',TOP[k]));var bb=el('div','b'),bi=el('i');bi.style.width=pc+'%';bi.style.background=pc>=70?'var(--ok)':(pc>=40?'var(--sun)':'var(--bad)');bb.appendChild(bi);r.appendChild(bb);r.appendChild(el('small','',s.n?pc+'% ('+s.ok+'/'+s.n+')':'—'));b.appendChild(r);});gr.appendChild(b);view.appendChild(gr);
+ var rp=el('div','panel');rp.appendChild(el('h3','','🔁 Қайталау керек тақырыптар'));var wk=Object.keys(TOP).map(function(k){var s=S.stats[k]||{ok:0,n:0};return {k:k,n:s.n,pc:s.n?s.ok/s.n:-1};}).filter(function(x){return x.n===0||x.pc<0.7;}).sort(function(a,b){return a.pc-b.pc;});
+ if(!wk.length) rp.appendChild(el('p','sub','Барлық тақырып бойынша нәтижең 70%-дан жоғары. Тамаша!'));
+ wk.forEach(function(x){var d=el('div','rep');d.appendChild(el('span','',TOP[x.k]+(x.n?': '+Math.round(x.pc*100)+'% — қайталау керек':': әлі ойналмаған')));var bt=el('button','btn sm','Бөлмеге бару');bt.type='button';bt.onclick=function(){var r=ROOMS.filter(function(r){return r.t===x.k;})[0];setTab('rooms');runRoom(r);};d.appendChild(bt);rp.appendChild(d);});view.appendChild(rp);
+ var hp=el('div','panel');hp.appendChild(el('h3','','Соңғы ойындар тарихы'));var hl=el('ul','list');if(!S.hist.length) hp.appendChild(el('p','sub','Әзірге ойын жоқ. Бір зертхана таңдап көр!'));S.hist.slice(0,10).forEach(function(h){var d=new Date(h.ts),li2=el('li');li2.appendChild(el('span','',h.n));li2.appendChild(el('small','',h.r+' · '+d.getDate()+'.'+(d.getMonth()+1)));hl.appendChild(li2);});hp.appendChild(hl);
+ var bgp=el('p','sub','Марапаттар: '+BADGES.filter(function(b){return S.badges[b.id];}).map(function(b){return b.e;}).join(' ')+' ('+Object.keys(S.badges).length+' / '+BADGES.length+')');hp.appendChild(bgp);view.appendChild(hp);}
+function vBadges(){view.textContent='';BIO.say('Марапаттар: оларды ойын барысында аласың.');var ul=el('ul','bg');BADGES.forEach(function(b){var on=!!S.badges[b.id],li=el('li','bc '+(on?'on':'off'));li.appendChild(el('span','be',on?b.e:'🔒'));li.appendChild(el('b','',b.n));li.appendChild(el('small','',b.h));ul.appendChild(li);});view.appendChild(ul);}
+/* тапсырмалар базасы */
+function vBank(){view.textContent='';BIO.say('Мұнда өз тапсырмаңды қосып, ойынға кіргізуге болады.');
+ var cnt={};allQ().forEach(function(q){var k=q.t+q.d;cnt[k]=(cnt[k]||0)+1;});
+ var p1=el('div','panel');p1.appendChild(el('h3','','Тапсырмалар базасы'));p1.appendChild(el('p','sub','Ойын басталған сайын тапсырмалар осы базадан кездейсоқ таңдалады. Бұрын көрсетілмегендері алдымен келеді.'));
+ var tb=el('div');tb.style.overflowX='auto';var t=el('table');t.style.cssText='border-collapse:collapse;width:100%;font-size:14px';var hr=el('tr');['Тақырып','Жеңіл','Орташа','Күрделі'].forEach(function(x){var th=el('th','',x);th.style.cssText='text-align:left;padding:4px 10px 4px 0';hr.appendChild(th);});t.appendChild(hr);
+ Object.keys(TOP).forEach(function(k){var r=el('tr');[TOP[k],cnt[k+1]||0,cnt[k+2]||0,cnt[k+3]||0].forEach(function(x){var td=el('td','',String(x));td.style.cssText='padding:4px 10px 4px 0;border-top:1px solid var(--line)';r.appendChild(td);});t.appendChild(r);});tb.appendChild(t);p1.appendChild(tb);view.appendChild(p1);
+ var p2=el('div','panel');p2.appendChild(el('h3','','➕ Жаңа тапсырма қосу'));var f=el('form','fm');f.setAttribute('novalidate','');
+ function sel(lbl,opts){var l=el('label','',lbl),s=el('select');opts.forEach(function(o){var op=el('option','',o[1]);op.value=o[0];s.appendChild(op);});l.appendChild(s);return [l,s];}
+ var a=sel('Тақырып',Object.keys(TOP).map(function(k){return [k,TOP[k]];})),d=sel('Қиындық деңгейі',[[1,'Жеңіл'],[2,'Орташа'],[3,'Күрделі']]);var tw=el('div','two');tw.appendChild(a[0]);tw.appendChild(d[0]);f.appendChild(tw);
+ var ql=el('label','','Сұрақ'),qi=el('textarea');qi.rows=2;ql.appendChild(qi);f.appendChild(ql);
+ var ois=[],cks=[];f.appendChild(el('p','sub','Жауап нұсқалары (дұрыс жауап(тар)ды белгіле):'));for(var i=0;i<4;i++){var w=el('div','oi'),ck=document.createElement('input');ck.type='checkbox';ck.setAttribute('aria-label',(i+1)+'-нұсқа дұрыс');var ti=document.createElement('input');ti.type='text';ti.placeholder=(i+1)+'-нұсқа';ti.setAttribute('aria-label',(i+1)+'-нұсқа');w.appendChild(ck);w.appendChild(ti);f.appendChild(w);ois.push(ti);cks.push(ck);}
+ var el1=el('label','','Түсіндірме'),ei=el('textarea');ei.rows=2;el1.appendChild(ei);f.appendChild(el1);var hl=el('label','','Ишара (міндетті емес)'),hi=document.createElement('input');hi.type='text';hl.appendChild(hi);f.appendChild(hl);
+ var er=el('p','sub');er.setAttribute('role','alert');var sb=el('button','btn','Базаға қосу');sb.type='submit';f.appendChild(sb);f.appendChild(er);
+ f.onsubmit=function(e){e.preventDefault();var o=[],a2=[];ois.forEach(function(x,ix){var v=x.value.trim();if(v){o.push(v);if(cks[ix].checked) a2.push(o.length-1);}});var q=qi.value.trim();
+  if(!q||o.length<2||!a2.length||!ei.value.trim()){er.textContent='Сұрақты, кемінде 2 нұсқаны, дұрыс жауапты және түсіндірмені толтыр.';return;}
+  S.n++;S.custom.push({id:'u'+Date.now()+S.n,t:a[1].value,d:Number(d[1].value),q:q,o:o,a:a2,e:ei.value.trim(),h:hi.value.trim()});save();checkBadges();toast('Тапсырма базаға қосылды ✅');vBank();};
+ p2.appendChild(f);view.appendChild(p2);
+ var p3=el('div','panel');p3.appendChild(el('h3','','Менің тапсырмаларым ('+S.custom.length+')'));var ul=el('ul','list');S.custom.forEach(function(c){var li=el('li');li.appendChild(el('span','',TOP[c.t]+' · '+DIFF[c.d]+': '+c.q));var x=el('button','btn sm sec','Жою');x.type='button';x.onclick=function(){S.custom=S.custom.filter(function(y){return y!==c;});save();vBank();};li.appendChild(x);ul.appendChild(li);});p3.appendChild(ul);
+ var r=el('div','row'),ex=el('button','btn sm sec','JSON көшіру');ex.type='button';ex.onclick=function(){var s=JSON.stringify(S.custom);if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function(){toast('JSON көшірілді');},function(){ta.value=s;ta.select();});else{ta.value=s;ta.select();}};
+ var ta=el('textarea');ta.rows=3;ta.style.cssText='width:100%;margin-top:10px;font:inherit;color:var(--fg);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px';ta.placeholder='Басқа құрылғыдан көшірілген JSON-ды осында қойып, «Импорт» бас';ta.setAttribute('aria-label','JSON импорт');
+ var im=el('button','btn sm sec','Импорт');im.type='button';im.onclick=function(){try{var a3=JSON.parse(ta.value);if(!Array.isArray(a3)) throw 0;var k=0;a3.forEach(function(c){if(c&&c.q&&Array.isArray(c.o)&&Array.isArray(c.a)&&TOP[c.t]){S.n++;S.custom.push({id:'u'+Date.now()+S.n,t:c.t,d:[1,2,3].indexOf(c.d)>=0?c.d:2,q:String(c.q),o:c.o.map(String),a:c.a.map(Number),e:String(c.e||''),h:String(c.h||'')});k++;}});save();checkBadges();toast('Қосылды: '+k);vBank();}catch(e){toast('JSON дұрыс емес');}};
+ r.appendChild(ex);r.appendChild(im);p3.appendChild(r);p3.appendChild(ta);view.appendChild(p3);}
+/* іске қосу */
+document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){setTab(b.getAttribute('data-t'));};});
+$('#bioT').onclick=function(){var b=$('#bio');b.classList.toggle('min');$('#bioT').setAttribute('aria-expanded',String(!b.classList.contains('min')));};
+$('#bioHint').onclick=function(){BIO.hint();};$('#bioFact').onclick=function(){BIO.fact();};
+window.__esc={ROOMS:ROOMS,S:function(){return S;}};
+setTab('rooms');
+})();
+
+</script>
+</body></html>
