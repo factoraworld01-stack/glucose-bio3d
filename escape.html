@@ -518,7 +518,7 @@ function build3D(host,api){
  var renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(W,Hh);
  try{renderer.shadowMap.enabled=true;}catch(e){}
  var wrap=mkE('div','stage3d'),cv=renderer.domElement;cv.className='gl3d';cv.setAttribute('role','img');cv.setAttribute('aria-label','Жасуша зертханасының 3D көрінісі');cv.style.touchAction='none';wrap.appendChild(cv);host.appendChild(wrap);
- var scene=new T.Scene();scene.background=new T.Color(0xcfe8e1);
+ var scene=new T.Scene();scene.background=new T.Color(0x9bb8b0);
  var cam=new T.PerspectiveCamera(58,W/Hh,0.1,100);
  var aniso=1;try{aniso=renderer.capabilities.getMaxAnisotropy();}catch(e){}
  function tex(w,h,fn){var c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);var t=new T.CanvasTexture(c);try{t.anisotropy=aniso;}catch(e){}return t;}
@@ -535,18 +535,18 @@ function build3D(host,api){
  function label(text){var w=Math.round(text.length*26+90),t=tex(w,96,function(c,W2){c.fillStyle='rgba(16,36,58,.92)';c.beginPath();c.arc(48,48,40,Math.PI/2,Math.PI*1.5);c.arc(W2-48,48,40,-Math.PI/2,Math.PI/2);c.closePath();c.fill();c.fillStyle='#fff';c.font='bold 42px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,W2/2,50);});
   var sp=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthTest:false}));sp.scale.set(w/96*0.42,0.42,1);return sp;}
  /* жарық */
- scene.add(new T.AmbientLight(0xffffff,0.5));scene.add(new T.HemisphereLight(0xe6f4ff,0xb8a58a,0.55));
- var dl=new T.DirectionalLight(0xfff4e0,0.7);dl.position.set(5,9,6);
+ scene.add(new T.AmbientLight(0xffffff,0.22));scene.add(new T.HemisphereLight(0xe6f4ff,0xb8a58a,0.3));
+ var dl=new T.DirectionalLight(0xfff4e0,0.5);dl.position.set(5,9,6);
  try{dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);var sc2=dl.shadow.camera;sc2.left=-11;sc2.right=11;sc2.top=9;sc2.bottom=-9;sc2.near=1;sc2.far=26;sc2.updateProjectionMatrix();}catch(e){}
  scene.add(dl);
- [[-5,-2],[0,-2],[5,2],[-4,3]].forEach(function(p){var pl=new T.PointLight(0xfff6dd,0.28,14);pl.position.set(p[0],3.8,p[1]);scene.add(pl);});
+ [[-5,-2],[0,-2],[5,2],[-4,3]].forEach(function(p){var pl=new T.PointLight(0xfff6dd,0.1,14);pl.position.set(p[0],3.8,p[1]);scene.add(pl);});
  /* бөлме */
- var floorTex=tex(128,128,function(c,w,h){c.fillStyle='#d3c3a2';c.fillRect(0,0,w,h);c.fillStyle='#c4b28b';c.fillRect(0,0,w/2,h/2);c.fillRect(w/2,h/2,w/2,h/2);c.strokeStyle='rgba(0,0,0,.14)';c.lineWidth=2;c.strokeRect(1,1,w-2,h-2);});
+ var floorTex=tex(128,128,function(c,w,h){c.fillStyle='#b8a583';c.fillRect(0,0,w,h);c.fillStyle='#a8956f';c.fillRect(0,0,w/2,h/2);c.fillRect(w/2,h/2,w/2,h/2);c.strokeStyle='rgba(0,0,0,.14)';c.lineWidth=2;c.strokeRect(1,1,w-2,h-2);});
  floorTex.wrapS=floorTex.wrapT=T.RepeatWrapping;floorTex.repeat.set(8,6);
  var floor=plane(scene,16,12,new T.MeshStandardMaterial({map:floorTex,roughness:0.55,metalness:0.05}),0,0,0,0,-Math.PI/2);
- var wallM=M(0xd6ede6,0.9),wallB=M(0xa9cfc4,0.8);
+ var wallM=M(0xa9cdc3,0.95),wallB=M(0x7fa89c,0.9);
  plane(scene,16,4.2,wallM,0,2.1,-6,0);plane(scene,16,4.2,wallM,0,2.1,6,Math.PI);plane(scene,12,4.2,wallM,-8,2.1,0,Math.PI/2);plane(scene,12,4.2,wallM,8,2.1,0,-Math.PI/2);
- plane(scene,16,12,M(0xf4f7f6,0.9),0,4.2,0,0,Math.PI/2);
+ plane(scene,16,12,M(0xc9d3d0,0.95),0,4.2,0,0,Math.PI/2);
  plane(scene,16,1.1,wallB,0,0.55,-5.99,0);plane(scene,12,1.1,wallB,-7.99,0.55,0,Math.PI/2);plane(scene,12,1.1,wallB,7.99,0.55,0,-Math.PI/2);
  box(scene,16,0.12,0.12,0x6f8f86,0,1.1,-5.97);
  var sky=tex(512,128,function(c,w,h){var g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#7fc4ee');g.addColorStop(1,'#d8f0fb');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.85)';[[90,40,34],[130,48,28],[330,70,36],[372,62,26]].forEach(function(p){c.beginPath();c.arc(p[0],p[1],p[2],0,6.3);c.fill();});});
