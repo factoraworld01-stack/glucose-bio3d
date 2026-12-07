@@ -175,6 +175,30 @@ form.fm{display:grid;gap:10px}
 .bio.min .bio-b{display:none}
 svg .st{opacity:0;transition:opacity .6s}svg .st.on{opacity:1}
 
+.scene{overflow-x:auto;border-radius:18px;border:2px solid var(--line);margin-top:12px;background:#10243a}
+.scene-in{position:relative;min-width:860px;width:100%}
+.labsvg{display:block;width:100%;height:auto}
+.ob,.dr{cursor:pointer}.ob:hover,.ob:focus-visible,.dr:hover{filter:brightness(1.1)}
+.ob .glow{animation:gl 1.8s ease-in-out infinite}.ob.done .glow{display:none}.ob .ck{display:none}.ob.done .ck{display:block}
+@keyframes gl{0%,100%{opacity:.05}50%{opacity:.35}}
+.hero{position:absolute;bottom:9%;transform:translateX(-50%);line-height:1;z-index:2;pointer-events:none;text-shadow:0 4px 6px rgba(0,0,0,.25)}
+.hero .fl{display:inline-block}.hero .fl.left{transform:scaleX(-1)}.hero .hb{display:inline-block}
+.hero.walk .hb{animation:bob .28s infinite alternate}
+@keyframes bob{to{transform:translateY(-8px) rotate(5deg)}}
+.inv{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-weight:700}
+.inv .il{color:var(--muted);font-size:14px}.slot{min-width:38px;height:38px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;font-family:var(--f-display);font-size:18px;background:var(--surface);color:var(--muted)}
+.slot.on{border:2px solid var(--sun);background:var(--sun-soft);color:var(--fg)}
+.modal{position:fixed;inset:0;background:rgba(5,15,12,.6);z-index:60;display:grid;place-items:center;padding:12px}
+.mbox{background:var(--surface);color:var(--fg);border-radius:18px;max-width:900px;width:100%;max-height:calc(100dvh - 24px);overflow:auto;padding:16px 18px 150px;border:2px solid var(--accent)}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.mh h2{margin:0}
+.mx{font:inherit;font-weight:800;border:1.5px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:10px;width:40px;height:40px;cursor:pointer}
+.mbox h2{font-size:clamp(16px,2.4vw,20px)}
+.kdisp{font-family:var(--f-display);font-size:30px;text-align:center;letter-spacing:.2em;padding:12px;border-radius:12px;background:var(--surface-2);border:2px solid var(--line);margin:8px 0}
+.kpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:8px auto}
+.kb{font:inherit;font-weight:800;font-size:20px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--surface-2);color:var(--fg);cursor:pointer}.kb:hover{border-color:var(--accent)}.kb.ok{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.shake{animation:sh .35s}
+.bio{z-index:80}.ptoast{z-index:95}
+
 </style>
 <div class="wrap">
   <div class="top">
@@ -420,6 +444,62 @@ function molSVG(){
  +'<g data-p="prot"><circle cx="330" cy="70" r="9" fill="#3c8dbc"/><circle cx="348" cy="56" r="9" fill="#3c8dbc"/><circle cx="366" cy="70" r="9" fill="#3c8dbc"/><circle cx="378" cy="50" r="9" fill="#3c8dbc"/></g><text x="352" y="96" text-anchor="middle" font-size="11" fill="currentColor">ақуыз</text></svg>';
 }
 
+/* ---------- Зертхана сахналары ---------- */
+function tbl(w,h){h=h||80;return '<rect x="'+(-w/2)+'" y="'+(-h)+'" width="'+w+'" height="10" rx="3" fill="#b68a5b"/><rect x="'+(-w/2+8)+'" y="'+(-h+10)+'" width="8" height="'+(h-10)+'" fill="#8d6a43"/><rect x="'+(w/2-16)+'" y="'+(-h+10)+'" width="8" height="'+(h-10)+'" fill="#8d6a43"/>';}
+function wboard(inner){return '<rect x="-4" y="-170" width="8" height="150" fill="#78909c"/><rect x="-52" y="-24" width="104" height="8" rx="3" fill="#78909c"/><circle cx="-44" cy="-10" r="7" fill="#37474f"/><circle cx="44" cy="-10" r="7" fill="#37474f"/><rect x="-100" y="-310" width="200" height="145" rx="7" fill="#fff" stroke="#90a4ae" stroke-width="6"/>'+inner;}
+function helixMini(){var a='',b='',r='',y,th,k;for(y=-262;y<=-96;y+=4){th=y*0.12;a+=(y===-262?'M':'L')+(24*Math.sin(th)).toFixed(1)+' '+y;b+=(y===-262?'M':'L')+(-24*Math.sin(th)).toFixed(1)+' '+y;}
+ var cl=['#e08a2a','#2aa55a','#2a7fe0','#c04ab0'];for(k=0;k<9;k++){y=-254+k*19;th=y*0.12;r+='<line x1="'+(24*Math.sin(th)).toFixed(1)+'" y1="'+y+'" x2="'+(-24*Math.sin(th)).toFixed(1)+'" y2="'+y+'" stroke="'+cl[k%4]+'" stroke-width="5"/>';}
+ return r+'<path d="'+a+'" fill="none" stroke="#6b7bd6" stroke-width="5"/><path d="'+b+'" fill="none" stroke="#d66b9a" stroke-width="5"/>';}
+var OBJ={
+ mic:function(){return tbl(150)+'<rect x="-32" y="-92" width="64" height="12" rx="5" fill="#37474f"/><path d="M-8 -92V-150Q-8 -180 18 -172" stroke="#546e7a" stroke-width="12" fill="none" stroke-linecap="round"/><rect x="2" y="-196" width="16" height="52" rx="4" transform="rotate(18 10 -170)" fill="#263238"/><rect x="-26" y="-118" width="46" height="6" rx="2" fill="#78909c"/><rect x="-14" y="-124" width="22" height="6" fill="#bbdefb"/><circle cx="-4" cy="-100" r="5" fill="#ffd54f"/>';},
+ cboard:function(){return wboard('<ellipse cx="0" cy="-238" rx="62" ry="40" fill="#d6f0e4" stroke="#2f8f5a" stroke-width="4"/><circle cx="-8" cy="-236" r="15" fill="#b9a7e8"/><ellipse cx="34" cy="-252" rx="14" ry="7" fill="#f4b183"/><circle cx="-36" cy="-222" r="6" fill="#d04a6a"/><circle cx="24" cy="-216" r="8" fill="#f08080"/><text x="-8" y="-231" text-anchor="middle" font-size="16" font-weight="800" fill="#4a2fa0">1</text><text x="34" y="-248" text-anchor="middle" font-size="12" font-weight="800" fill="#7a3a10">2</text><text x="-36" y="-218" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">5</text>');},
+ term:function(){return tbl(130,70)+'<rect x="-40" y="-154" width="80" height="54" rx="5" fill="#263238"/><rect x="-35" y="-149" width="70" height="44" fill="#0b3d2e"/><text x="0" y="-120" text-anchor="middle" font-size="24" font-weight="800" fill="#7CFFB2" font-family="monospace">?</text><rect x="-6" y="-100" width="12" height="10" fill="#546e7a"/><rect x="-22" y="-94" width="44" height="5" rx="2" fill="#546e7a"/><rect x="-30" y="-80" width="60" height="6" rx="2" fill="#90a4ae"/>';},
+ dna:function(){return '<rect x="-34" y="-70" width="68" height="70" rx="4" fill="#cfd8dc"/><rect x="-42" y="-80" width="84" height="12" rx="4" fill="#90a4ae"/><rect x="-36" y="-276" width="72" height="196" rx="14" fill="#e3f2fd" opacity=".55" stroke="#90caf9" stroke-width="3"/>'+helixMini();},
+ rack:function(){var t='',cl=['#e08a2a','#2a7fe0','#2aa55a','#c04ab0','#e08a2a'],L=['A','T','G','C','A'],i;for(i=0;i<5;i++){t+='<rect x="'+(-48+i*21)+'" y="-156" width="14" height="56" rx="7" fill="#e3f2fd" stroke="#90a4ae" stroke-width="2"/><rect x="'+(-47+i*21)+'" y="-136" width="12" height="35" rx="6" fill="'+cl[i]+'"/><text x="'+(-41+i*21)+'" y="-118" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">'+L[i]+'</text>';}
+  return tbl(150)+'<rect x="-56" y="-104" width="112" height="14" rx="3" fill="#6d4c41"/>'+t;},
+ punnett:function(){return wboard('<g stroke="#455a64" stroke-width="3"><line x1="-50" y1="-258" x2="70" y2="-258"/><line x1="-50" y1="-226" x2="70" y2="-226"/><line x1="-10" y1="-290" x2="-10" y2="-190"/><line x1="30" y1="-290" x2="30" y2="-190"/></g><g font-size="18" font-weight="800" font-family="monospace" fill="#c0392b" text-anchor="middle"><text x="10" y="-268">A</text><text x="50" y="-268">a</text><text x="-30" y="-238">A</text><text x="-30" y="-206">a</text></g><g font-size="20" font-weight="800" text-anchor="middle" fill="#2a7fe0"><text x="10" y="-238">?</text><text x="50" y="-238">?</text><text x="10" y="-206">?</text><text x="50" y="-206">?</text></g>');},
+ man:function(){return '<rect x="-40" y="-14" width="80" height="14" rx="5" fill="#78909c"/><rect x="-5" y="-130" width="10" height="120" fill="#b0bec5"/><circle cx="0" cy="-268" r="26" fill="#ecd8c8" stroke="#b79a85" stroke-width="3"/><rect x="-36" y="-240" width="72" height="116" rx="24" fill="#ecd8c8" stroke="#b79a85" stroke-width="3"/><rect x="-62" y="-232" width="22" height="86" rx="10" fill="#ecd8c8" stroke="#b79a85" stroke-width="3"/><rect x="40" y="-232" width="22" height="86" rx="10" fill="#ecd8c8" stroke="#b79a85" stroke-width="3"/><ellipse cx="-14" cy="-208" rx="11" ry="18" fill="#8ec3e8"/><ellipse cx="14" cy="-208" rx="11" ry="18" fill="#8ec3e8"/><path d="M-4 -186C-22 -202 -16 -216 -4 -208C8 -216 14 -202 -4 -186Z" fill="#d43b4a"/><rect x="-18" y="-168" width="36" height="26" rx="8" fill="#e9a0a0"/><ellipse cx="0" cy="-272" rx="14" ry="9" fill="#f2a6b8"/>';},
+ sysposter:function(){return '<rect x="-72" y="-316" width="144" height="172" rx="6" fill="#fff" stroke="#8d6e63" stroke-width="6"/><g stroke="#3a7fb0" stroke-width="3" fill="none"><circle cx="0" cy="-282" r="14"/><rect x="-18" y="-266" width="36" height="52" rx="10"/><path d="M-18 -260l-18 36M18 -260l18 36M-8 -214l-6 40M8 -214l6 40"/></g><circle cx="-4" cy="-246" r="5" fill="#d43b4a"/><circle cx="-40" cy="-292" r="8" fill="#f2a6b8"/><circle cx="42" cy="-236" r="8" fill="#8ec3e8"/><circle cx="-44" cy="-200" r="8" fill="#f0b27a"/><path d="M-34 -290 L-14 -280 M36 -240 L12 -246 M-38 -204 L-10 -212" stroke="#90a4ae" stroke-width="2"/>';},
+ bed:function(){return '<rect x="-96" y="-62" width="192" height="14" rx="5" fill="#eceff1" stroke="#90a4ae" stroke-width="2"/><rect x="-90" y="-48" width="8" height="48" fill="#90a4ae"/><rect x="82" y="-48" width="8" height="48" fill="#90a4ae"/><rect x="-92" y="-98" width="46" height="36" rx="12" fill="#ffffff" stroke="#b0bec5" stroke-width="2"/><rect x="-44" y="-84" width="136" height="24" rx="8" fill="#90caf9"/><circle cx="-70" cy="-112" r="16" fill="#ecd8c8" stroke="#b79a85" stroke-width="2"/><g transform="rotate(-25 120 -60)"><rect x="118" y="-92" width="6" height="52" rx="2" fill="#78909c"/><rect x="108" y="-100" width="26" height="14" rx="6" fill="#e57373"/></g><rect x="142" y="-170" width="5" height="170" fill="#b0bec5"/><rect x="130" y="-176" width="29" height="30" rx="8" fill="#e3f2fd" stroke="#90a4ae" stroke-width="2"/>';},
+ pplant:function(){return '<rect x="-64" y="-54" width="128" height="54" rx="6" fill="#8d5a3b"/><rect x="-58" y="-60" width="116" height="10" fill="#5d4037"/><rect x="-5" y="-190" width="10" height="132" rx="4" fill="#4c9a3a"/><ellipse cx="-34" cy="-110" rx="34" ry="12" transform="rotate(-25 -34 -110)" fill="#5fbf4a" stroke="#2d6a20" stroke-width="2"/><ellipse cx="36" cy="-140" rx="34" ry="12" transform="rotate(25 36 -140)" fill="#5fbf4a" stroke="#2d6a20" stroke-width="2"/><circle cx="0" cy="-204" r="12" fill="#f6c244"/><circle cx="0" cy="-226" r="12" fill="#e8668a"/><circle cx="20" cy="-212" r="12" fill="#e8668a"/><circle cx="-20" cy="-212" r="12" fill="#e8668a"/><circle cx="12" cy="-190" r="12" fill="#e8668a"/><circle cx="-12" cy="-190" r="12" fill="#e8668a"/><circle cx="0" cy="-206" r="10" fill="#f6c244" stroke="#c08a10" stroke-width="2"/><path d="M-30 -30Q-20 -10 -34 0M0 -30Q4 -12 0 0M30 -30Q22 -10 36 0" stroke="#e3c7a0" stroke-width="3" fill="none"/>';},
+ tagboard:function(){return wboard('<g font-size="13" font-weight="800" text-anchor="middle" fill="#fff"><rect x="-84" y="-296" width="76" height="26" rx="6" fill="#8d5a3b"/><text x="-46" y="-278">?</text><rect x="4" y="-296" width="76" height="26" rx="6" fill="#4c9a3a"/><text x="42" y="-278">?</text><rect x="-84" y="-254" width="76" height="26" rx="6" fill="#2d8a2d"/><text x="-46" y="-236">?</text><rect x="4" y="-254" width="76" height="26" rx="6" fill="#e8668a"/><text x="42" y="-236">?</text></g><text x="0" y="-196" text-anchor="middle" font-size="14" font-weight="700" fill="#455a64">тамыр · сабақ · жапырақ · гүл</text>');},
+ lamp:function(){return '<path d="M-60 -50h120l-14 50h-92z" fill="#c1673e"/><rect x="-66" y="-58" width="132" height="10" rx="4" fill="#a4542f"/><rect x="-4" y="-170" width="8" height="116" fill="#4c9a3a"/><ellipse cx="-30" cy="-120" rx="32" ry="12" transform="rotate(-25 -30 -120)" fill="#5fbf4a" stroke="#2d6a20" stroke-width="2"/><ellipse cx="32" cy="-150" rx="32" ry="12" transform="rotate(25 32 -150)" fill="#5fbf4a" stroke="#2d6a20" stroke-width="2"/><ellipse cx="0" cy="-176" rx="26" ry="10" fill="#6fd058" stroke="#2d6a20" stroke-width="2"/><path d="M-30 -262L-92 -150L92 -150L30 -262Z" fill="#fff59d" opacity=".28"/><path d="M90 -20V-300Q90 -320 60 -318H8" stroke="#455a64" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-30 -318h76l-16 30h-44z" fill="#455a64"/><ellipse cx="8" cy="-286" rx="22" ry="5" fill="#fff59d"/><rect x="82" y="-14" width="16" height="14" fill="#455a64"/>';},
+ shelf:function(){var j='',cl=['#ef9a9a','#a5d6a7','#90caf9','#ffe082','#ce93d8','#80cbc4'],i;for(i=0;i<6;i++){var c=i%3,r=Math.floor(i/3);j+='<rect x="'+(-48+c*34)+'" y="'+(-232+r*82)+'" width="22" height="36" rx="6" fill="#e3f2fd" stroke="#90a4ae" stroke-width="2"/><rect x="'+(-47+c*34)+'" y="'+(-218+r*82)+'" width="20" height="21" rx="5" fill="'+cl[i]+'"/>';}
+  return '<rect x="-64" y="-266" width="128" height="266" rx="5" fill="#a1887f" stroke="#6d4c41" stroke-width="4"/><rect x="-56" y="-258" width="112" height="250" fill="#d7ccc8"/><rect x="-56" y="-190" width="112" height="6" fill="#8d6e63"/><rect x="-56" y="-108" width="112" height="6" fill="#8d6e63"/><rect x="-56" y="-30" width="112" height="6" fill="#8d6e63"/>'+j+'<rect x="-48" y="-96" width="96" height="60" rx="4" fill="#bcaaa4"/><text x="0" y="-60" text-anchor="middle" font-size="12" font-weight="800" fill="#4e342e">ҰЛПАЛАР</text>';},
+ screen:function(){return '<rect x="-110" y="-200" width="220" height="40" rx="4" fill="#37474f"/><rect x="-100" y="-160" width="10" height="160" fill="#37474f"/><rect x="90" y="-160" width="10" height="160" fill="#37474f"/><rect x="-108" y="-326" width="216" height="124" rx="8" fill="#10243a" stroke="#546e7a" stroke-width="5"/><circle cx="-62" cy="-268" r="26" fill="#2b3a67" stroke="#8c7ae6" stroke-width="3"/><path d="M-76 -268q7-10 14 0t14 0" stroke="#7ec8e3" stroke-width="3" fill="none"/><path d="M-30 -268H0" stroke="#e05a4a" stroke-width="4"/><path d="M-6 -274l8 6l-8 6" stroke="#e05a4a" stroke-width="4" fill="none"/><path d="M8 -268q6-10 12 0t12 0" stroke="#e05a4a" stroke-width="3" fill="none"/><ellipse cx="68" cy="-262" rx="24" ry="9" fill="#d04a6a"/><ellipse cx="68" cy="-276" rx="16" ry="7" fill="#e87a94"/><circle cx="-84" cy="-220" r="4" fill="#7CFFB2"/><circle cx="-70" cy="-220" r="4" fill="#ffd54f"/>';},
+ seq:function(){return '<rect x="-74" y="-176" width="148" height="176" rx="10" fill="#cfd8dc" stroke="#90a4ae" stroke-width="4"/><rect x="-60" y="-160" width="120" height="58" rx="5" fill="#0b2a3d"/><g font-family="monospace" font-size="18" font-weight="800"><text x="-52" y="-128" fill="#e08a2a">A</text><text x="-32" y="-128" fill="#7CFFB2">U</text><text x="-12" y="-128" fill="#2aa5ff">G</text><text x="8" y="-128" fill="#ff7bd0">C</text><text x="28" y="-128" fill="#e08a2a">A</text><text x="46" y="-128" fill="#7CFFB2">U</text></g><rect x="-52" y="-114" width="104" height="4" fill="#2aa5ff" opacity=".6"/><rect x="-52" y="-86" width="104" height="60" rx="4" fill="#b0bec5"/><g><rect x="-40" y="-78" width="12" height="44" rx="5" fill="#e3f2fd"/><rect x="-16" y="-78" width="12" height="44" rx="5" fill="#e3f2fd"/><rect x="8" y="-78" width="12" height="44" rx="5" fill="#e3f2fd"/><rect x="32" y="-78" width="12" height="44" rx="5" fill="#e3f2fd"/></g><circle cx="60" cy="-92" r="4" fill="#ff5252"/>';},
+ ribo:function(){var b='',i;for(i=0;i<9;i++) b+='<rect x="'+(-92+i*21)+'" y="-95" width="8" height="8" fill="'+['#e08a2a','#7CFFB2','#2aa5ff','#ff7bd0'][i%4]+'"/>';
+  return '<rect x="-30" y="-70" width="60" height="70" rx="6" fill="#455a64"/><ellipse cx="0" cy="-126" rx="64" ry="27" fill="#d04a6a"/><ellipse cx="0" cy="-158" rx="46" ry="23" fill="#e87a94"/><rect x="-104" y="-100" width="208" height="14" rx="7" fill="#37474f"/>'+b+'<circle cx="-70" cy="-176" r="9" fill="#3c8dbc"/><circle cx="-52" cy="-190" r="9" fill="#3c8dbc"/><circle cx="-32" cy="-198" r="9" fill="#3c8dbc"/>';},
+ codonwall:function(){var t='',cl=['#e08a2a','#2aa55a','#2a7fe0','#c04ab0'],L=['A','U','G','C'],i,j;for(i=0;i<4;i++)for(j=0;j<3;j++) t+='<rect x="'+(-88+i*45)+'" y="'+(-296+j*40)+'" width="38" height="32" rx="5" fill="'+cl[(i+j)%4]+'"/><text x="'+(-69+i*45)+'" y="'+(-274+j*40)+'" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" font-family="monospace">'+L[(i*3+j)%4]+'</text>';
+  return '<rect x="-104" y="-310" width="208" height="150" rx="8" fill="#263238" stroke="#546e7a" stroke-width="5"/>'+t+'<rect x="-100" y="-160" width="200" height="160" rx="4" fill="#455a64"/><text x="0" y="-80" text-anchor="middle" font-size="15" font-weight="800" fill="#b0bec5">КОДОНДАР</text>';},
+ builder:function(){var b='',cl=['#3c8dbc','#e08a2a','#2aa55a','#c04ab0'],i;for(i=0;i<8;i++) b+='<circle cx="'+(-58+i*17)+'" cy="'+(-96-Math.round(8*Math.sin(i)))+'" r="8" fill="'+cl[i%4]+'" stroke="#fff" stroke-width="1.5"/>';
+  return tbl(150)+'<rect x="-64" y="-92" width="128" height="12" rx="4" fill="#cfd8dc"/>'+b+'<rect x="-30" y="-150" width="60" height="40" rx="4" fill="#0b2a3d" stroke="#546e7a" stroke-width="3"/><text x="0" y="-122" text-anchor="middle" font-size="12" font-weight="800" fill="#7CFFB2" font-family="monospace">Met-Phe</text>';}
+};
+var LAB={
+ c:{title:'ЖАСУША ЗЕРТХАНАСЫ',wall:'#cfe8e1',dado:'#a9cfc4',floor:'#c4ae8c',objs:[{si:0,n:'Микроскоп',x:210,h:210,d:'mic'},{si:1,n:'Жасуша тақтасы',x:470,h:320,d:'cboard'},{si:2,n:'Компьютер',x:760,h:160,d:'term'}]},
+ g:{title:'ГЕНЕТИКАЛЫҚ ЗЕРТХАНА',wall:'#e1daf2',dado:'#c0b4e0',floor:'#c2b49a',objs:[{si:0,n:'ДНҚ моделі',x:150,h:285,d:'dna'},{si:1,n:'Сынауықтар',x:380,h:170,d:'rack'},{si:2,n:'Пеннет тақтасы',x:640,h:320,d:'punnett'},{si:3,n:'Компьютер',x:880,h:160,d:'term'}]},
+ b:{title:'АДАМ АҒЗАСЫ ЗЕРТХАНАСЫ',wall:'#dfeaf5',dado:'#b7cde3',floor:'#cfc7bb',objs:[{si:0,n:'Анатомия манекені',x:140,h:300,d:'man'},{si:1,n:'Жүйелер постері',x:380,h:325,d:'sysposter'},{si:2,n:'Рефлекс тексеру',x:640,h:190,d:'bed'},{si:3,n:'Компьютер',x:900,h:160,d:'term'}]},
+ p:{title:'ӨСІМДІКТЕР ЗЕРТХАНАСЫ',wall:'#dcf0d4',dado:'#a8d49a',floor:'#bfa985',objs:[{si:0,n:'Өсімдік моделі',x:130,h:240,d:'pplant'},{si:1,n:'Белгілер тақтасы',x:340,h:320,d:'tagboard'},{si:2,n:'Фотосинтез лампасы',x:590,h:330,d:'lamp'},{si:3,n:'Ұлпалар шкафы',x:810,h:280,d:'shelf'},{si:4,n:'Компьютер',x:960,h:160,d:'term'}]},
+ m:{title:'МОЛЕКУЛАЛЫҚ БИОЛОГИЯ ЗЕРТХАНАСЫ',wall:'#d5d9f0',dado:'#a4acd9',floor:'#b9b3a6',objs:[{si:0,n:'Схема экраны',x:110,h:340,d:'screen'},{si:1,n:'Секвенатор',x:300,h:190,d:'seq'},{si:2,n:'Рибосома машинасы',x:500,h:215,d:'ribo'},{si:3,n:'Кодондар қабырғасы',x:690,h:325,d:'codonwall'},{si:4,n:'Ақуыз құрастырушы',x:870,h:170,d:'builder'},{si:5,n:'Компьютер',x:1000,h:160,d:'term'}]}
+};
+function labSVG(L){
+ var s='<svg viewBox="0 0 1200 520" class="labsvg" role="group" aria-label="'+L.title+'"><rect width="1200" height="520" fill="'+L.wall+'"/><rect y="330" width="1200" height="80" fill="'+L.dado+'"/><rect y="326" width="1200" height="6" fill="rgba(0,0,0,.18)"/>';
+ s+='<rect x="30" y="42" width="1140" height="62" rx="6" fill="#bfe3f7" stroke="#8aa4b4" stroke-width="5"/>';
+ for(var k=1;k<6;k++) s+='<line x1="'+(30+k*190)+'" y1="42" x2="'+(30+k*190)+'" y2="104" stroke="#8aa4b4" stroke-width="4"/>';
+ s+='<path d="M60 90q40-30 90 0t90 0" stroke="#fff" stroke-width="6" opacity=".6" fill="none"/>';
+ for(var q=0;q<4;q++) s+='<rect x="'+(110+q*300)+'" y="0" width="110" height="10" rx="3" fill="#fff"/><path d="M'+(120+q*300)+' 10L'+(90+q*300)+' 36H'+(240+q*300)+'L'+(210+q*300)+' 10Z" fill="#fff9c4" opacity=".35"/>';
+ s+='<text x="600" y="214" text-anchor="middle" font-size="44" font-weight="800" font-family="Unbounded,sans-serif" fill="#000" opacity=".07">'+L.title+'</text>';
+ s+='<rect y="410" width="1200" height="110" fill="'+L.floor+'"/><rect y="404" width="1200" height="8" fill="rgba(0,0,0,.25)"/>';
+ for(var f=-4;f<14;f++) s+='<line x1="'+(f*100+50)+'" y1="412" x2="'+(f*140-40)+'" y2="520" stroke="rgba(0,0,0,.1)" stroke-width="2"/>';
+ s+='<rect data-floor="1" y="410" width="1200" height="110" fill="transparent"/>';
+ L.objs.forEach(function(o,i){var w=o.n.length*8.4+22;
+  s+='<g class="ob" data-o="'+i+'" tabindex="0" role="button" aria-label="'+o.n+'" transform="translate('+o.x+',432)"><ellipse cx="0" cy="2" rx="84" ry="12" fill="rgba(0,0,0,.18)"/><ellipse class="glow" cx="0" cy="'+(-o.h/2)+'" rx="'+Math.max(80,o.h/2.2)+'" ry="'+(o.h/2+14)+'" fill="#ffe36b" opacity=".0"/>'+OBJ[o.d]()
+   +'<g transform="translate(0,'+(-o.h-18)+')"><rect x="'+(-w/2)+'" y="-16" width="'+w+'" height="26" rx="13" fill="#10243a" opacity=".88"/><text y="2" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">'+o.n+'</text></g>'
+   +'<g class="ck" transform="translate(52,'+(-o.h+6)+')"><circle r="17" fill="#1b7f45" stroke="#fff" stroke-width="3"/><path d="M-8 0l6 7l11-14" stroke="#fff" stroke-width="4" fill="none"/></g></g>';});
+ s+='<g class="dr" data-door="1" tabindex="0" role="button" aria-label="Есік"><rect x="1048" y="176" width="104" height="256" rx="4" fill="#4e342e"/><rect class="leaf" x="1058" y="186" width="84" height="246" rx="3" fill="#8d6e63"/><rect x="1076" y="204" width="48" height="62" rx="3" fill="#b3e5fc" stroke="#5d4037" stroke-width="3"/><circle cx="1128" cy="320" r="6" fill="#ffd54f"/><rect x="1064" y="148" width="72" height="24" rx="5" fill="#1b7f45"/><text x="1100" y="165" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">ШЫҒУ</text><text class="lk" x="1100" y="312" text-anchor="middle" font-size="36">🔒</text><rect x="1160" y="276" width="30" height="56" rx="5" fill="#263238"/><circle class="led" cx="1175" cy="290" r="5" fill="#ff5252"/><rect x="1165" y="302" width="20" height="24" rx="2" fill="#546e7a"/></g></svg>';
+ return s;
+}
+
 (function(){
 'use strict';
 function $(s,r){return (r||document).querySelector(s);}
@@ -615,18 +695,63 @@ function vRooms(){view.textContent='';BIO.say('Сәлем! Мен BIO. Зерт�
  view.appendChild(el('p','sub','Әр зертханада модельді зертте, тапсырмаларды орында. Барлық тапсырма аяқталғанда есік ашылады.')).style.marginTop='16px';
  var g=el('div','grid');ROOMS.forEach(function(r){var st=S.rooms[r.id],c=el('button','card'+(st?' done':''));c.type='button';c.appendChild(el('span','em',st?'🔓':r.e));c.appendChild(el('h3','',r.n));c.appendChild(el('p','',r.d));
   var tg=el('div','tags');tg.appendChild(el('span','',r.stages.length+' кезең'));tg.appendChild(el('span','',TOP[r.t]));c.appendChild(tg);c.appendChild(el('span','st',st?(st.perfect?'✨ Қатесіз аяқталды':'Аяқталды · қайта өту →'):'Бастау →'));c.onclick=function(){runRoom(r);};g.appendChild(c);});view.appendChild(g);}
-function runRoom(r){clearT();var run={errs:0,i:0};BIO.setHint(null);
- function step(){view.textContent='';var top=el('div','rtop'),bk=el('button','back','← Зертханалар');bk.type='button';bk.onclick=function(){setTab('rooms');};top.appendChild(bk);top.appendChild(el('h2','',r.e+' '+r.n));var ds=el('div','dots');r.stages.forEach(function(s,i){ds.appendChild(el('i',i<run.i?'on':(i===run.i?'cur':'')));});top.appendChild(ds);view.appendChild(top);
-  var box=el('div','panel');box.id='stageBox';view.appendChild(box);var st=r.stages[run.i];BIO.say(st.say);box.appendChild(el('div','bar')).appendChild(el('span','','Кезең '+(run.i+1)+' / '+r.stages.length+' · '+st.n));
-  var inner=el('div');box.appendChild(inner);box.id='';inner.id='stageBox';
-  try{st.f(inner,run,function(){run.i++;if(run.i<r.stages.length) step();else finish();});}catch(e){inner.appendChild(el('p','','Қате орын алды. Басқа кезеңге өтіп көріңіз.'));}
-  try{view.scrollIntoView({block:'start'});}catch(e){}}
- function finish(){var pf=run.errs===0,old=S.rooms[r.id]||{};S.rooms[r.id]={perfect:pf||!!old.perfect,best:old.best==null?run.errs:Math.min(old.best,run.errs)};gain(50+(pf?30:0));hist(r.n,'Аяқталды · қате: '+run.errs);save();checkBadges();
+var FAST=false;
+function openModal(title,onClose){
+ var m=el('div','modal');m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label',title);
+ var bx=el('div','mbox'),hd=el('div','mh');hd.appendChild(el('h2','',title));var x=el('button','mx','✕');x.type='button';x.setAttribute('aria-label','Жабу');hd.appendChild(x);bx.appendChild(hd);var body=el('div');body.id='stageBox';bx.appendChild(body);m.appendChild(bx);document.body.appendChild(m);
+ function close(){document.removeEventListener('keydown',kd);m.remove();BIO.setHint(null);if(onClose) onClose();}
+ function kd(e){if(e.key==='Escape') close();}
+ document.addEventListener('keydown',kd);x.onclick=close;m.addEventListener('mousedown',function(e){if(e.target===m) close();});x.focus();
+ return {body:body,close:close};
+}
+function runRoom(r){
+ clearT();BIO.setHint(null);var L=LAB[r.id],n=L.objs.length,code=[],i;for(i=0;i<n;i++) code.push(1+Math.floor(Math.random()*9));
+ var run={errs:0},done={},busy=false,x0=60,pr=profile(),dn=0;
+ window.__esc.code=code.join('');
+ view.textContent='';
+ var top=el('div','rtop'),bk=el('button','back','← Зертханалар');bk.type='button';bk.onclick=function(){setTab('rooms');};top.appendChild(bk);top.appendChild(el('h2','',r.e+' '+r.n));view.appendChild(top);
+ var inv=el('div','inv');view.appendChild(inv);
+ var sc=el('div','scene'),inn=el('div','scene-in');sc.appendChild(inn);view.appendChild(sc);inn.innerHTML=labSVG(L);
+ var hero=el('div','hero'),fl=el('span','fl'),hb=el('span','hb',pr.av||'🦉');fl.appendChild(hb);hero.appendChild(fl);inn.appendChild(hero);
+ view.appendChild(el('p','sub','Нысанды бас: кейіпкер соған барып, тапсырма ашылады. Еденді бассаң да жүреді.')).style.marginTop='10px';
+ function size(){hero.style.fontSize=Math.round(inn.clientWidth*0.058)+'px';}
+ size();window.addEventListener('resize',size);
+ function drawInv(){inv.textContent='';inv.appendChild(el('span','il','🗝️ Кілттер:'));L.objs.forEach(function(o,k){var s=el('span','slot'+(done[k]?' on':''),done[k]?String(code[k]):'?');s.setAttribute('aria-label',(k+1)+'-кілт');inv.appendChild(s);});inv.appendChild(el('span','il',dn+' / '+n));
+  inn.querySelectorAll('.ob').forEach(function(g,k){g.classList.toggle('done',!!done[k]);});
+  if(dn===n){var lk=inn.querySelector('.lk');if(lk) lk.textContent='🔓';var led=inn.querySelector('.led');if(led) led.setAttribute('fill','#7CFFB2');}}
+ drawInv();
+ function walk(x,cb){busy=true;var cur=parseFloat(hero.style.left)||(x0/12);var dist=Math.abs(x/12-cur)/100*1200;var dur=FAST?0.02:Math.max(0.35,Math.min(1.8,dist/450));
+  fl.classList.toggle('left',x/12<cur);hero.style.transition='left '+dur+'s linear';hero.classList.add('walk');hero.style.left=(x/12)+'%';
+  try{sc.scrollTo({left:x/1200*inn.clientWidth-sc.clientWidth/2,behavior:FAST?'auto':'smooth'});}catch(e){}
+  setTimeout(function(){hero.classList.remove('walk');busy=false;if(cb) cb();},dur*1000+30);}
+ hero.style.left=(x0/12)+'%';
+ function openObj(k){var o=L.objs[k],st=r.stages[o.si];
+  if(done[k]){BIO.say('Бұл тапсырма орындалды. '+(k+1)+'-кілт: '+code[k]+'. Оны есте сақта.');return;}
+  BIO.say(st.say);
+  var md=openModal(o.n,null);
+  try{st.f(md.body,run,function(){md.close();done[k]=true;dn++;gain(10);save();drawInv();toast('🗝️ '+(k+1)+'-кілт: '+code[k]);BIO.say('Тамаша! '+(k+1)+'-кілттің саны: '+code[k]+'. Барлық кілтті жинағанда есікті аш.'+(dn===n?' Енді есікке бар!':''));});}
+  catch(e){md.body.appendChild(el('p','','Қате орын алды.'));}}
+ function go(k){if(busy) return;var o=L.objs[k];walk(o.x,function(){openObj(k);});}
+ function door(){if(busy) return;walk(1040,function(){
+  if(dn<n){BIO.say('Есік жабық. Әлі '+(n-dn)+' нысанды зертте: әр тапсырма бір кілт береді.');var d=inn.querySelector('.dr');d.classList.add('shake');setTimeout(function(){d.classList.remove('shake');},400);return;}
+  keypad();});}
+ function keypad(){var ent=[],md=openModal('Есік коды',null),bd=md.body;bd.appendChild(el('p','sub','Кілттерді сол жақтан оңға қарай ретімен енгіз ('+n+' сан).'));
+  var dsp=el('div','kdisp','');bd.appendChild(dsp);var msg=el('p','sub','');bd.appendChild(msg);var g=el('div','kpad');
+  function upd(){dsp.textContent=ent.join(' ')||'—';}
+  function push(d){if(ent.length<n){ent.push(d);upd();}}
+  for(var d=1;d<=9;d++)(function(d){var b=el('button','kb',String(d));b.type='button';b.onclick=function(){push(d);};g.appendChild(b);})(d);
+  var c=el('button','kb sec','⌫');c.type='button';c.setAttribute('aria-label','Өшіру');c.onclick=function(){ent.pop();upd();};g.appendChild(c);
+  var z=el('button','kb','0');z.type='button';z.onclick=function(){push(0);};g.appendChild(z);
+  var ok=el('button','kb ok','OK');ok.type='button';ok.onclick=function(){if(ent.join('')===code.join('')){md.close();finish();}else{run.errs++;msg.textContent='Код дұрыс емес. Кілттер тізімін сол жақтан оңға қарай тексер.';BIO.say('Код дұрыс емес. Жоғарыдағы «Кілттер» қатарына қара: сандар нысандардың сол жақтан оңға реті бойынша тұр.');ent=[];upd();dsp.classList.add('shake');setTimeout(function(){dsp.classList.remove('shake');},400);}};g.appendChild(ok);
+  bd.appendChild(g);upd();BIO.setHint(function(){return 'Кілттер қатарындағы сандарды сол жақтан оңға қарай бірінен соң бірін енгіз.';});}
+ inn.addEventListener('click',function(e){var t=e.target.closest?e.target.closest('[data-o],[data-door],[data-floor]'):null;if(!t) return;if(t.hasAttribute('data-o')) go(Number(t.getAttribute('data-o')));else if(t.hasAttribute('data-door')) door();else if(!busy){var rc=inn.getBoundingClientRect();walk(Math.max(40,Math.min(1010,(e.clientX-rc.left)/rc.width*1200)));}});
+ inn.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ') return;var t=e.target.closest('[data-o],[data-door]');if(!t) return;e.preventDefault();if(t.hasAttribute('data-o')) go(Number(t.getAttribute('data-o')));else door();});
+ BIO.say('Қош келдің! Мен BIO. Есік жабық. Зертхананы аралап, нысандарды бас: әр тапсырма бір кілт береді. Алтын жарқыл — әлі орындалмаған нысан.');
+ function finish(){window.removeEventListener('resize',size);var pf=run.errs===0,old=S.rooms[r.id]||{};S.rooms[r.id]={perfect:pf||!!old.perfect,best:old.best==null?run.errs:Math.min(old.best,run.errs)};gain(50+(pf?30:0));hist(r.n,'Аяқталды · қате: '+run.errs);save();checkBadges();
   view.textContent='';var p=el('div','panel center');p.appendChild(el('h2','',r.n+' — есік ашылды!'));var dw=el('div','doorw');dw.innerHTML='<svg viewBox="0 0 150 200" aria-hidden="true"><rect x="10" y="10" width="130" height="185" rx="6" fill="#2b3a37"/><rect class="door" x="10" y="10" width="130" height="185" rx="6" fill="#c08a4a" stroke="#7a5320" stroke-width="4"/><circle cx="120" cy="105" r="6" fill="#f6c244"/></svg>';p.appendChild(dw);
-  p.appendChild(el('p','',pf?'Қатесіз өттің! +80 XP':'Қателер: '+run.errs+'. +50 XP. Қатесіз өтіп, қосымша 30 XP ал.'));
-  BIO.say(pf?'Ғажап! Бір де қате жоқ. '+rpick(FACTS):'Есік ашылды! '+rpick(FACTS));
+  p.appendChild(el('p','',pf?'Қатесіз өттің! +80 XP':'Қателер: '+run.errs+'. +50 XP. Қатесіз өтіп, қосымша 30 XP ал.'));BIO.say(pf?'Ғажап! Бір де қате жоқ. '+rpick(FACTS):'Есік ашылды! '+rpick(FACTS));
   var rw=el('div','row');rw.style.justifyContent='center';var b1=el('button','btn','Зертханалар');b1.type='button';b1.onclick=function(){setTab('rooms');};var b2=el('button','btn sec','Кабинет');b2.type='button';b2.onclick=function(){setTab('me');};rw.appendChild(b1);rw.appendChild(b2);p.appendChild(rw);view.appendChild(p);setTimeout(function(){dw.classList.add('open');},150);}
- step();}
+}
 /* режимдер */
 function vModes(){view.textContent='';BIO.say('Қосымша режимдер: жылдамдық, ойлау және ҰБТ деңгейі.');var g=el('div','grid');
  [['⏱️','Уақытқа қарсы','60 секундта мүмкіндігінше көп сұраққа жауап бер. Әр дұрыс жауап — 10 ұпай.','Үздік: '+S.modes.ta+' ұпай',startTA],['🕵️','Биологиялық детектив','Жағдайды зертте, деректерді ашып, қорытынды жаса.','Шешілген: '+S.modes.det,startDet],['👑','Босс деңгейі','8 күрделі тапсырма: бірнеше дұрыс жауап, есеп, логика. Жеңу үшін 6 дұрыс керек.','Жеңіс: '+S.modes.boss+' · үздік: '+S.modes.bossBest+'/8',startBoss]].forEach(function(m){var c=el('button','card');c.type='button';c.appendChild(el('span','em',m[0]));c.appendChild(el('h3','',m[1]));c.appendChild(el('p','',m[2]));c.appendChild(el('span','st',m[3]+' · Бастау →'));c.onclick=m[4];g.appendChild(c);});view.appendChild(g);}
@@ -693,7 +818,7 @@ function vBank(){view.textContent='';BIO.say('Мұнда өз тапсырмаң
 document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){setTab(b.getAttribute('data-t'));};});
 $('#bioT').onclick=function(){var b=$('#bio');b.classList.toggle('min');$('#bioT').setAttribute('aria-expanded',String(!b.classList.contains('min')));};
 $('#bioHint').onclick=function(){BIO.hint();};$('#bioFact').onclick=function(){BIO.fact();};
-window.__esc={ROOMS:ROOMS,S:function(){return S;}};
+window.__esc={ROOMS:ROOMS,S:function(){return S;},fast:function(v){FAST=v;},code:''};
 setTab('rooms');
 })();
 
