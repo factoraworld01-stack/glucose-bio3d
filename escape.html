@@ -198,6 +198,8 @@ svg .st{opacity:0;transition:opacity .6s}svg .st.on{opacity:1}
 .kb{font:inherit;font-weight:800;font-size:20px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--surface-2);color:var(--fg);cursor:pointer}.kb:hover{border-color:var(--accent)}.kb.ok{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 .shake{animation:sh .35s}
 .bio{z-index:80}.ptoast{z-index:95}
+.gl3d{display:block;width:100%;border-radius:18px;border:2px solid var(--line);cursor:pointer;margin-top:12px;background:#cfe8e1}
+.host{min-width:0}
 
 </style>
 <div class="wrap">
@@ -221,6 +223,7 @@ svg .st{opacity:0;transition:opacity .6s}svg .st.on{opacity:1}
   <div class="bio-b"><p id="bioMsg" role="status" aria-live="polite"></p>
     <div class="bio-a"><button class="btn sm" id="bioHint" type="button">💡 Ишара</button><button class="btn sm sec" id="bioFact" type="button">🔬 Қызықты дерек</button></div></div>
 </aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
 var K='bio:prof', mem=null, mounts=[];
@@ -500,6 +503,115 @@ function labSVG(L){
  return s;
 }
 
+/* ---------- 3D жасуша зертханасы (Three.js r128) ---------- */
+var LAB3={c:true};
+function build3D(host,api){
+ var T=THREE,W=host.clientWidth||900,Hh=Math.max(340,Math.round(W*0.62)),dead=false,raf=0,fatal=false;
+ var renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(W,Hh);
+ var cv=renderer.domElement;cv.className='gl3d';cv.setAttribute('role','img');cv.setAttribute('aria-label','Жасуша зертханасының 3D көрінісі');cv.style.touchAction='none';host.appendChild(cv);
+ var scene=new T.Scene();scene.background=new T.Color(0xcfe8e1);
+ var cam=new T.PerspectiveCamera(55,W/Hh,0.1,100);
+ scene.add(new T.AmbientLight(0xffffff,0.8));var dl=new T.DirectionalLight(0xffffff,0.55);dl.position.set(4,8,5);scene.add(dl);
+ function tex(w,h,fn){var c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return new T.CanvasTexture(c);}
+ function M(c){return new T.MeshLambertMaterial({color:c});}
+ function add(p,m,x,y,z){m.position.set(x||0,y||0,z||0);p.add(m);return m;}
+ function box(p,w,h,d,c,x,y,z){return add(p,new T.Mesh(new T.BoxGeometry(w,h,d),M(c)),x,y,z);}
+ function cyl(p,rt,rb,h,c,x,y,z,s){return add(p,new T.Mesh(new T.CylinderGeometry(rt,rb,h,s||16),M(c)),x,y,z);}
+ function sph(p,r,c,x,y,z){return add(p,new T.Mesh(new T.SphereGeometry(r,16,12),M(c)),x,y,z);}
+ function plane(p,w,h,mat,x,y,z,ry,rx){var m=new T.Mesh(new T.PlaneGeometry(w,h),mat);m.position.set(x,y,z);if(ry) m.rotation.y=ry;if(rx) m.rotation.x=rx;p.add(m);return m;}
+ function label(text){var w=Math.round(text.length*26+90),t=tex(w,96,function(c,W2,H2){c.fillStyle='rgba(16,36,58,.9)';c.beginPath();c.arc(48,48,40,Math.PI/2,Math.PI*1.5);c.arc(W2-48,48,40,-Math.PI/2,Math.PI/2);c.closePath();c.fill();c.fillStyle='#fff';c.font='bold 42px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,W2/2,50);});
+  var sp=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthTest:false}));sp.scale.set(w/96*0.42,0.42,1);return sp;}
+ /* бөлме */
+ var floorTex=tex(128,128,function(c,w,h){c.fillStyle='#cdbb98';c.fillRect(0,0,w,h);c.fillStyle='#bfab85';c.fillRect(0,0,w/2,h/2);c.fillRect(w/2,h/2,w/2,h/2);c.strokeStyle='rgba(0,0,0,.12)';c.strokeRect(0,0,w,h);});
+ floorTex.wrapS=floorTex.wrapT=T.RepeatWrapping;floorTex.repeat.set(8,6);
+ var floor=plane(scene,16,12,new T.MeshLambertMaterial({map:floorTex}),0,0,0,0,-Math.PI/2);
+ var wallM=new T.MeshLambertMaterial({color:0xcfe8e1}),wallB=new T.MeshLambertMaterial({color:0xa9cfc4});
+ plane(scene,16,4.2,wallM,0,2.1,-6,0);plane(scene,16,4.2,wallM,0,2.1,6,Math.PI);plane(scene,12,4.2,wallM,-8,2.1,0,Math.PI/2);plane(scene,12,4.2,wallM,8,2.1,0,-Math.PI/2);
+ plane(scene,16,12,new T.MeshLambertMaterial({color:0xf2f6f5}),0,4.2,0,0,Math.PI/2);
+ plane(scene,16,1.2,wallB,0,0.6,-5.99,0);plane(scene,12,1.2,wallB,-7.99,0.6,0,Math.PI/2);plane(scene,12,1.2,wallB,7.99,0.6,0,-Math.PI/2);
+ plane(scene,12,0.9,new T.MeshBasicMaterial({color:0xbfe3f7}),-0.5,3.1,-5.98,0);
+ [-5,0,5].forEach(function(x){box(scene,0.1,0.9,0.05,0x8aa4b4,x,3.1,-5.97);box(scene,2.2,0.05,0.1,0xffffff,x,4.15,-3);box(scene,2.2,0.05,0.1,0xffffff,x,4.15,2);});
+ /* сөрелер мен қабырға декоры */
+ box(scene,0.5,0.1,5,0xb68a5b,-7.7,1.6,-1);box(scene,0.5,0.1,5,0xb68a5b,-7.7,2.4,-1);
+ [0xef9a9a,0xa5d6a7,0x90caf9,0xffe082,0xce93d8].forEach(function(c,i){cyl(scene,0.14,0.14,0.4,c,-7.7,1.85,-3+i*0.9);cyl(scene,0.12,0.12,0.35,c,-7.7,2.65,-3+i*0.9);});
+ box(scene,0.6,1.2,2.4,0xa1887f,-7.6,0.6,3.2);
+ var tp=plane(scene,3.2,0.55,new T.MeshBasicMaterial({map:tex(512,90,function(c,w,h){c.fillStyle='#e7f3ee';c.fillRect(0,0,w,h);c.fillStyle='#0a7560';c.font='bold 44px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('ЖАСУША ЗЕРТХАНАСЫ',w/2,48);})}),-2.5,2.3,-5.97,0);
+ var clk=[],cols=[],kobj=[];
+ /* 0: микроскоп үстелі */
+ var g0=new T.Group();g0.position.set(-5,0,-4.6);scene.add(g0);
+ box(g0,2.4,0.08,1.2,0xb68a5b,0,0.86,0);[[-1.1,-0.5],[1.1,-0.5],[-1.1,0.5],[1.1,0.5]].forEach(function(p){box(g0,0.08,0.86,0.08,0x8d6a43,p[0],0.43,p[1]);});
+ box(g0,0.6,0.1,0.5,0x37474f,0,0.95,0);cyl(g0,0.06,0.06,0.7,0x546e7a,-0.12,1.3,0);var arm=box(g0,0.1,0.6,0.1,0x546e7a,0.05,1.65,0);arm.rotation.z=-0.5;var tube=cyl(g0,0.09,0.09,0.55,0x263238,0.22,1.85,0);tube.rotation.z=-0.35;box(g0,0.5,0.04,0.35,0x78909c,0.1,1.2,0);sph(g0,0.05,0xffd54f,0.1,1.0,0.15);
+ [[0xef9a9a,-0.9],[0x90caf9,0.9]].forEach(function(f){cyl(g0,0.16,0.16,0.3,f[0],f[1],1.05,0.3);cyl(g0,0.05,0.05,0.2,0xe3f2fd,f[1],1.3,0.3);});
+ g0.userData.k=0;kobj.push({g:g0,sx:-5,sz:-3.0,my:2.6,name:'Микроскоп'});cols.push({x:-5,z:-4.6,r:1.4});
+ /* 1: тақта */
+ var g1=new T.Group();g1.position.set(0.5,0,-5.4);scene.add(g1);
+ var bt=tex(640,400,function(c,w,h){c.fillStyle='#fff';c.fillRect(0,0,w,h);c.strokeStyle='#2f8f5a';c.lineWidth=10;c.fillStyle='#d6f0e4';c.beginPath();c.ellipse(320,210,210,150,0,0,6.3);c.fill();c.stroke();c.fillStyle='#b9a7e8';c.beginPath();c.arc(300,200,48,0,6.3);c.fill();c.fillStyle='#f4b183';c.beginPath();c.ellipse(470,150,45,22,-0.4,0,6.3);c.fill();c.fillStyle='#d04a6a';[[190,260],[215,280],[170,285]].forEach(function(p){c.beginPath();c.arc(p[0],p[1],10,0,6.3);c.fill();});c.fillStyle='#f08080';c.beginPath();c.arc(400,290,24,0,6.3);c.fill();c.fillStyle='#10243a';c.font='bold 40px sans-serif';c.textAlign='center';c.fillText('1',300,214);c.fillText('2',470,162);c.fillText('?',400,304);c.font='bold 36px sans-serif';c.fillText('Органоидтерді орналастыр',320,50);});
+ box(g1,3.4,2.2,0.12,0x90a4ae,0,2.0,0);plane(g1,3.2,2.0,new T.MeshBasicMaterial({map:bt}),0,2.0,0.07,0);box(g1,0.1,1.0,0.1,0x78909c,-1.2,0.5,0);box(g1,0.1,1.0,0.1,0x78909c,1.2,0.5,0);box(g1,3.0,0.08,0.6,0x78909c,0,0.05,0);
+ g1.userData.k=1;kobj.push({g:g1,sx:0.5,sz:-3.8,my:3.5,name:'Жасуша тақтасы'});cols.push({x:0.5,z:-5.2,r:1.9});
+ /* 2: компьютер */
+ var g2=new T.Group();g2.position.set(6.8,0,1.6);g2.rotation.y=-Math.PI/2;scene.add(g2);
+ box(g2,2.2,0.08,1.0,0xb68a5b,0,0.8,0);[[-1,-0.4],[1,-0.4],[-1,0.4],[1,0.4]].forEach(function(p){box(g2,0.08,0.8,0.08,0x8d6a43,p[0],0.4,p[1]);});
+ box(g2,1.0,0.65,0.07,0x263238,0,1.4,-0.1);plane(g2,0.9,0.55,new T.MeshBasicMaterial({map:tex(256,160,function(c,w,h){c.fillStyle='#0b3d2e';c.fillRect(0,0,w,h);c.fillStyle='#7CFFB2';c.font='bold 90px monospace';c.textAlign='center';c.textBaseline='middle';c.fillText('?',w/2,h/2);})}),0,1.4,-0.06,0);
+ box(g2,0.12,0.3,0.1,0x546e7a,0,1.0,-0.1);box(g2,0.8,0.04,0.3,0x90a4ae,0,0.87,0.2);
+ g2.userData.k=2;kobj.push({g:g2,sx:5.3,sz:1.6,my:2.4,name:'Компьютер'});cols.push({x:6.8,z:1.6,r:1.3});
+ /* есік */
+ var gd=new T.Group();gd.position.set(5.6,0,-5.95);scene.add(gd);
+ box(gd,2.0,3.0,0.12,0x4e342e,0,1.5,0);var hinge=new T.Group();hinge.position.set(-0.8,0,0.08);gd.add(hinge);box(hinge,1.6,2.8,0.1,0x8d6e63,0.8,1.4,0);sph(hinge,0.07,0xffd54f,1.4,1.3,0.08);
+ plane(hinge,0.8,0.9,new T.MeshBasicMaterial({color:0xb3e5fc}),0.8,2.0,0.06,0);
+ var sg=plane(gd,1.0,0.3,new T.MeshBasicMaterial({map:tex(256,80,function(c,w,h){c.fillStyle='#1b7f45';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='bold 46px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('ШЫҒУ',w/2,42);})}),0,3.25,0.08,0);
+ box(gd,0.45,0.8,0.12,0x263238,1.6,1.4,0.05);var led=sph(gd,0.06,0xff5252,1.6,1.7,0.13);
+ gd.userData.k='door';kobj.push({g:gd,sx:5.6,sz:-4.2,my:3.9,name:'Есік'});
+ /* белгілер */
+ var marks=[];
+ kobj.forEach(function(o,i){clk.push(o.g);var lb=label(o.name);lb.position.set(o.g.position.x,o.my+0.55,o.g.position.z+(i===2?0:0.4));scene.add(lb);
+  if(o.g.userData.k!=='door'){var mk=new T.Mesh(new T.OctahedronGeometry(0.2),new T.MeshBasicMaterial({color:0xffd54f}));mk.position.set(o.g.position.x,o.my,o.g.position.z);scene.add(mk);marks.push({m:mk,k:o.g.userData.k,y:o.my});}});
+ /* кейіпкер */
+ var heroTex=tex(128,128,function(c,w,h){c.font='96px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(api.avatar||'🦉',w/2,w/2+6);});
+ var hero=new T.Sprite(new T.SpriteMaterial({map:heroTex,transparent:true}));hero.scale.set(1.3,1.3,1);hero.position.set(0,0.75,3.5);scene.add(hero);
+ var shadow=new T.Mesh(new T.CircleGeometry(0.4,20),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.25}));shadow.rotation.x=-Math.PI/2;shadow.position.set(0,0.02,3.5);scene.add(shadow);
+ var hx=0,hz=3.5,tgt=null,pend=null,yaw=0,pitch=0.62,dist=6.5,keys={},moving=false,flip=1;
+ function sp(){return api.fast()?60:4;}
+ function walkTo(x,z,cb){tgt={x:Math.max(-7.4,Math.min(7.4,x)),z:Math.max(-5.4,Math.min(5.4,z))};pend=cb||null;}
+ function fire(){var c=pend;pend=null;tgt=null;if(c) c();}
+ function find(o){while(o){if(o.userData&&o.userData.k!==undefined) return o.userData.k;o=o.parent;}return null;}
+ var ray=new T.Raycaster(),v2=new T.Vector2();
+ function pick(cx,cy){var r=cv.getBoundingClientRect();v2.set(((cx-r.left)/r.width)*2-1,-((cy-r.top)/r.height)*2+1);ray.setFromCamera(v2,cam);
+  var h=ray.intersectObjects(clk,true);if(h&&h.length){var k=find(h[0].object);if(k==='door'){walkTo(5.6,-4.2,function(){api.doorAct();});return;}if(k!==null){var o=kobj[k];walkTo(o.sx,o.sz,function(){api.openObj(k);});return;}}
+  var f=ray.intersectObject(floor);if(f&&f.length){walkTo(f[0].point.x,f[0].point.z,null);}}
+ var down=null;
+ function pd(e){down={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,drag:false,id:e.pointerId};try{cv.setPointerCapture(e.pointerId);}catch(x){}}
+ function pm(e){if(!down) return;var dx=e.clientX-down.lx,dy=e.clientY-down.ly;if(!down.drag&&Math.abs(e.clientX-down.x)+Math.abs(e.clientY-down.y)>8) down.drag=true;if(down.drag){yaw-=dx*0.006;pitch=Math.max(0.2,Math.min(1.25,pitch+dy*0.004));}down.lx=e.clientX;down.ly=e.clientY;}
+ function pu(e){if(down&&!down.drag) pick(e.clientX,e.clientY);down=null;}
+ function wh(e){dist=Math.max(4,Math.min(10,dist+(e.deltaY>0?0.6:-0.6)));e.preventDefault();}
+ var km={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',s:'d',a:'l',d:'r',W:'u',S:'d',A:'l',D:'r'};
+ function kd(e){if(document.querySelector('.modal')) return;var k=km[e.key];if(k&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||''))){keys[k]=true;e.preventDefault();}}
+ function ku(e){var k=km[e.key];if(k) keys[k]=false;}
+ cv.addEventListener('pointerdown',pd);cv.addEventListener('pointermove',pm);cv.addEventListener('pointerup',pu);cv.addEventListener('pointercancel',function(){down=null;});cv.addEventListener('wheel',wh,{passive:false});window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);
+ function onRes(){var w=host.clientWidth||W;if(Math.abs(w-W)<2) return;W=w;Hh=Math.max(340,Math.round(W*0.62));renderer.setSize(W,Hh);cam.aspect=W/Hh;cam.updateProjectionMatrix();}
+ window.addEventListener('resize',onRes);
+ function step(dt,t){
+  var dx=0,dz=0,sy=Math.sin(yaw),cy=Math.cos(yaw),f=(keys.u?1:0)-(keys.d?1:0),rg=(keys.r?1:0)-(keys.l?1:0);
+  if(f||rg){dx=f*(-sy)+rg*cy;dz=f*(-cy)+rg*(-sy);tgt=null;pend=null;}
+  else if(tgt){var ex=tgt.x-hx,ez=tgt.z-hz,d=Math.sqrt(ex*ex+ez*ez);if(d<0.12||d<=sp()*dt){hx=tgt.x;hz=tgt.z;fire();}else{dx=ex/d;dz=ez/d;}}
+  moving=!!(dx||dz);
+  if(moving){var s=sp()*dt;hx+=dx*s;hz+=dz*s;var dl2=Math.sqrt(dx*dx+dz*dz)||1;var rgt=(dx*cy+dz*(-sy))/dl2;if(rgt>0.15) flip=1;else if(rgt<-0.15) flip=-1;}
+  cols.forEach(function(c){var ax=hx-c.x,az=hz-c.z,d=Math.sqrt(ax*ax+az*az);if(d<c.r&&d>0.001){hx=c.x+ax/d*c.r;hz=c.z+az/d*c.r;}});
+  hx=Math.max(-7.4,Math.min(7.4,hx));hz=Math.max(-5.4,Math.min(5.4,hz));
+  hero.position.set(hx,0.75+(moving?Math.abs(Math.sin(t*10))*0.12:0),hz);hero.scale.set(1.3*flip,1.3,1);shadow.position.set(hx,0.02,hz);
+  var cxp=hx+Math.sin(yaw)*dist*Math.cos(pitch),czp=hz+Math.cos(yaw)*dist*Math.cos(pitch),cyp=1.0+dist*Math.sin(pitch);
+  cxp=Math.max(-7.6,Math.min(7.6,cxp));czp=Math.max(-5.6,Math.min(5.6,czp));cyp=Math.min(4.0,cyp);
+  cam.position.set(cxp,cyp,czp);cam.lookAt(new T.Vector3(hx,1.0,hz));
+  marks.forEach(function(o){var dn=api.isDone(o.k);o.m.material.color.setHex(dn?0x2ecc71:0xffd54f);o.m.position.y=o.y+(dn?0:Math.sin(t*3)*0.12);o.m.rotation.y=t*2;});
+  var open=api.all();hinge.rotation.y+=((open?-1.5:0)-hinge.rotation.y)*Math.min(1,dt*3);led.material.color.setHex(open?0x7CFFB2:0xff5252);
+ }
+ var last=performance.now();
+ function frame(t){if(dead) return;raf=requestAnimationFrame(frame);var dt=Math.min(0.05,(t-last)/1000);last=t;try{step(dt,t/1000);renderer.render(scene,cam);}catch(e){if(!fatal){fatal=true;dead=true;cancelAnimationFrame(raf);api.fail();}}}
+ raf=requestAnimationFrame(frame);
+ window.__esc.t3={clk:clk,state:function(){return {x:hx,z:hz,moving:moving};}};
+ return {go:function(k){var o=kobj[k];walkTo(o.sx,o.sz,function(){api.openObj(k);});},door:function(){walkTo(5.6,-4.2,function(){api.doorAct();});},update:function(){},
+  destroy:function(){dead=true;cancelAnimationFrame(raf);cv.removeEventListener('pointerdown',pd);cv.removeEventListener('pointermove',pm);cv.removeEventListener('pointerup',pu);cv.removeEventListener('wheel',wh);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);window.removeEventListener('resize',onRes);try{renderer.dispose();}catch(e){}if(cv.parentNode) cv.parentNode.removeChild(cv);}};
+}
+
 (function(){
 'use strict';
 function $(s,r){return (r||document).querySelector(s);}
@@ -690,7 +802,7 @@ function checkBadges(){BADGES.forEach(function(b){if(!S.badges[b.id]&&b.t()){S.b
 /* ---- көріністер ---- */
 var view=$('#view'),timer=null,tab='rooms';
 function clearT(){if(timer){clearInterval(timer);timer=null;}}
-function setTab(t){clearT();tab=t;document.querySelectorAll('.tab').forEach(function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-t')===t));});BIO.setHint(null);({rooms:vRooms,modes:vModes,me:vMe,badges:vBadges,bank:vBank})[t]();}
+function setTab(t){clearT();if(cur3d){cur3d.destroy();cur3d=null;}tab=t;document.querySelectorAll('.tab').forEach(function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-t')===t));});BIO.setHint(null);({rooms:vRooms,modes:vModes,me:vMe,badges:vBadges,bank:vBank})[t]();}
 function vRooms(){view.textContent='';BIO.say('Сәлем! Мен BIO. Зертхана таңда, мен ишара беріп, қызық деректер айтамын.');
  view.appendChild(el('p','sub','Әр зертханада модельді зертте, тапсырмаларды орында. Барлық тапсырма аяқталғанда есік ашылады.')).style.marginTop='16px';
  var g=el('div','grid');ROOMS.forEach(function(r){var st=S.rooms[r.id],c=el('button','card'+(st?' done':''));c.type='button';c.appendChild(el('span','em',st?'🔓':r.e));c.appendChild(el('h3','',r.n));c.appendChild(el('p','',r.d));
@@ -704,37 +816,44 @@ function openModal(title,onClose){
  document.addEventListener('keydown',kd);x.onclick=close;m.addEventListener('mousedown',function(e){if(e.target===m) close();});x.focus();
  return {body:body,close:close};
 }
-function runRoom(r){
- clearT();BIO.setHint(null);var L=LAB[r.id],n=L.objs.length,code=[],i;for(i=0;i<n;i++) code.push(1+Math.floor(Math.random()*9));
- var run={errs:0},done={},busy=false,x0=60,pr=profile(),dn=0;
- window.__esc.code=code.join('');
- view.textContent='';
- var top=el('div','rtop'),bk=el('button','back','← Зертханалар');bk.type='button';bk.onclick=function(){setTab('rooms');};top.appendChild(bk);top.appendChild(el('h2','',r.e+' '+r.n));view.appendChild(top);
- var inv=el('div','inv');view.appendChild(inv);
- var sc=el('div','scene'),inn=el('div','scene-in');sc.appendChild(inn);view.appendChild(sc);inn.innerHTML=labSVG(L);
- var hero=el('div','hero'),fl=el('span','fl'),hb=el('span','hb',pr.av||'🦉');fl.appendChild(hb);hero.appendChild(fl);inn.appendChild(hero);
- view.appendChild(el('p','sub','Нысанды бас: кейіпкер соған барып, тапсырма ашылады. Еденді бассаң да жүреді.')).style.marginTop='10px';
+var cur3d=null;
+function build2D(host,api){
+ var L=api.L,n=api.n,busy=false,x0=60;
+ var sc=el('div','scene'),inn=el('div','scene-in');sc.appendChild(inn);host.appendChild(sc);inn.innerHTML=labSVG(L);
+ var hero=el('div','hero'),fl=el('span','fl'),hb=el('span','hb',api.avatar||'🦉');fl.appendChild(hb);hero.appendChild(fl);inn.appendChild(hero);
+ host.appendChild(el('p','sub','Нысанды бас: кейіпкер соған барып, тапсырма ашылады. Еденді бассаң да жүреді.')).style.marginTop='10px';
  function size(){hero.style.fontSize=Math.round(inn.clientWidth*0.058)+'px';}
  size();window.addEventListener('resize',size);
- function drawInv(){inv.textContent='';inv.appendChild(el('span','il','🗝️ Кілттер:'));L.objs.forEach(function(o,k){var s=el('span','slot'+(done[k]?' on':''),done[k]?String(code[k]):'?');s.setAttribute('aria-label',(k+1)+'-кілт');inv.appendChild(s);});inv.appendChild(el('span','il',dn+' / '+n));
-  inn.querySelectorAll('.ob').forEach(function(g,k){g.classList.toggle('done',!!done[k]);});
-  if(dn===n){var lk=inn.querySelector('.lk');if(lk) lk.textContent='🔓';var led=inn.querySelector('.led');if(led) led.setAttribute('fill','#7CFFB2');}}
- drawInv();
- function walk(x,cb){busy=true;var cur=parseFloat(hero.style.left)||(x0/12);var dist=Math.abs(x/12-cur)/100*1200;var dur=FAST?0.02:Math.max(0.35,Math.min(1.8,dist/450));
+ function walk(x,cb){busy=true;var cur=parseFloat(hero.style.left)||(x0/12);var dist=Math.abs(x/12-cur)/100*1200;var dur=api.fast()?0.02:Math.max(0.35,Math.min(1.8,dist/450));
   fl.classList.toggle('left',x/12<cur);hero.style.transition='left '+dur+'s linear';hero.classList.add('walk');hero.style.left=(x/12)+'%';
-  try{sc.scrollTo({left:x/1200*inn.clientWidth-sc.clientWidth/2,behavior:FAST?'auto':'smooth'});}catch(e){}
+  try{sc.scrollTo({left:x/1200*inn.clientWidth-sc.clientWidth/2,behavior:api.fast()?'auto':'smooth'});}catch(e){}
   setTimeout(function(){hero.classList.remove('walk');busy=false;if(cb) cb();},dur*1000+30);}
  hero.style.left=(x0/12)+'%';
+ function go(k){if(busy) return;walk(L.objs[k].x,function(){api.openObj(k);});}
+ function door(){if(busy) return;walk(1040,function(){if(!api.all()){var d=inn.querySelector('.dr');d.classList.add('shake');setTimeout(function(){d.classList.remove('shake');},400);}api.doorAct();});}
+ inn.addEventListener('click',function(e){var t=e.target.closest?e.target.closest('[data-o],[data-door],[data-floor]'):null;if(!t) return;if(t.hasAttribute('data-o')) go(Number(t.getAttribute('data-o')));else if(t.hasAttribute('data-door')) door();else if(!busy){var rc=inn.getBoundingClientRect();walk(Math.max(40,Math.min(1010,(e.clientX-rc.left)/rc.width*1200)));}});
+ inn.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ') return;var t=e.target.closest('[data-o],[data-door]');if(!t) return;e.preventDefault();if(t.hasAttribute('data-o')) go(Number(t.getAttribute('data-o')));else door();});
+ return {go:go,door:door,update:function(){inn.querySelectorAll('.ob').forEach(function(g,k){g.classList.toggle('done',!!api.isDone(k));});if(api.all()){var lk=inn.querySelector('.lk');if(lk) lk.textContent='🔓';var led=inn.querySelector('.led');if(led) led.setAttribute('fill','#7CFFB2');}},destroy:function(){window.removeEventListener('resize',size);}};
+}
+function runRoom(r){
+ clearT();if(cur3d){cur3d.destroy();cur3d=null;}BIO.setHint(null);
+ var L=LAB[r.id],n=L.objs.length,code=[],i;for(i=0;i<n;i++) code.push(1+Math.floor(Math.random()*9));
+ var run={errs:0},done={},dn=0,pr=profile();window.__esc.code=code.join('');
+ view.textContent='';
+ var top=el('div','rtop'),bk=el('button','back','← Зертханалар');bk.type='button';bk.onclick=function(){if(cur3d){cur3d.destroy();cur3d=null;}setTab('rooms');};top.appendChild(bk);top.appendChild(el('h2','',r.e+' '+r.n));view.appendChild(top);
+ var inv=el('div','inv');view.appendChild(inv);
+ var host=el('div','host');view.appendChild(host);
+ var nav=el('div','chips');nav.setAttribute('aria-label','Нысандар тізімі');view.appendChild(nav);
+ var V=null;
+ var api={L:L,n:n,avatar:pr.av,fast:function(){return FAST;},isDone:function(k){return !!done[k];},all:function(){return dn===n;},openObj:openObj,doorAct:doorAct,
+  fail:function(){if(V){try{V.destroy();}catch(e){}}host.textContent='';V=build2D(host,api);cur3d=V;V.update();BIO.say('3D көрінісі іске қосылмады, сондықтан зертхананың жазық нұсқасын көрсетіп тұрмын.');}};
+ function drawInv(){inv.textContent='';inv.appendChild(el('span','il','🗝️ Кілттер:'));L.objs.forEach(function(o,k){var s=el('span','slot'+(done[k]?' on':''),done[k]?String(code[k]):'?');s.setAttribute('aria-label',(k+1)+'-кілт');inv.appendChild(s);});inv.appendChild(el('span','il',dn+' / '+n));if(V) V.update();}
  function openObj(k){var o=L.objs[k],st=r.stages[o.si];
   if(done[k]){BIO.say('Бұл тапсырма орындалды. '+(k+1)+'-кілт: '+code[k]+'. Оны есте сақта.');return;}
-  BIO.say(st.say);
-  var md=openModal(o.n,null);
+  BIO.say(st.say);var md=openModal(o.n,null);
   try{st.f(md.body,run,function(){md.close();done[k]=true;dn++;gain(10);save();drawInv();toast('🗝️ '+(k+1)+'-кілт: '+code[k]);BIO.say('Тамаша! '+(k+1)+'-кілттің саны: '+code[k]+'. Барлық кілтті жинағанда есікті аш.'+(dn===n?' Енді есікке бар!':''));});}
   catch(e){md.body.appendChild(el('p','','Қате орын алды.'));}}
- function go(k){if(busy) return;var o=L.objs[k];walk(o.x,function(){openObj(k);});}
- function door(){if(busy) return;walk(1040,function(){
-  if(dn<n){BIO.say('Есік жабық. Әлі '+(n-dn)+' нысанды зертте: әр тапсырма бір кілт береді.');var d=inn.querySelector('.dr');d.classList.add('shake');setTimeout(function(){d.classList.remove('shake');},400);return;}
-  keypad();});}
+ function doorAct(){if(dn<n){BIO.say('Есік жабық. Әлі '+(n-dn)+' нысанды зертте: әр тапсырма бір кілт береді.');return;}keypad();}
  function keypad(){var ent=[],md=openModal('Есік коды',null),bd=md.body;bd.appendChild(el('p','sub','Кілттерді сол жақтан оңға қарай ретімен енгіз ('+n+' сан).'));
   var dsp=el('div','kdisp','');bd.appendChild(dsp);var msg=el('p','sub','');bd.appendChild(msg);var g=el('div','kpad');
   function upd(){dsp.textContent=ent.join(' ')||'—';}
@@ -744,13 +863,17 @@ function runRoom(r){
   var z=el('button','kb','0');z.type='button';z.onclick=function(){push(0);};g.appendChild(z);
   var ok=el('button','kb ok','OK');ok.type='button';ok.onclick=function(){if(ent.join('')===code.join('')){md.close();finish();}else{run.errs++;msg.textContent='Код дұрыс емес. Кілттер тізімін сол жақтан оңға қарай тексер.';BIO.say('Код дұрыс емес. Жоғарыдағы «Кілттер» қатарына қара: сандар нысандардың сол жақтан оңға реті бойынша тұр.');ent=[];upd();dsp.classList.add('shake');setTimeout(function(){dsp.classList.remove('shake');},400);}};g.appendChild(ok);
   bd.appendChild(g);upd();BIO.setHint(function(){return 'Кілттер қатарындағы сандарды сол жақтан оңға қарай бірінен соң бірін енгіз.';});}
- inn.addEventListener('click',function(e){var t=e.target.closest?e.target.closest('[data-o],[data-door],[data-floor]'):null;if(!t) return;if(t.hasAttribute('data-o')) go(Number(t.getAttribute('data-o')));else if(t.hasAttribute('data-door')) door();else if(!busy){var rc=inn.getBoundingClientRect();walk(Math.max(40,Math.min(1010,(e.clientX-rc.left)/rc.width*1200)));}});
- inn.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ') return;var t=e.target.closest('[data-o],[data-door]');if(!t) return;e.preventDefault();if(t.hasAttribute('data-o')) go(Number(t.getAttribute('data-o')));else door();});
- BIO.say('Қош келдің! Мен BIO. Есік жабық. Зертхананы аралап, нысандарды бас: әр тапсырма бір кілт береді. Алтын жарқыл — әлі орындалмаған нысан.');
- function finish(){window.removeEventListener('resize',size);var pf=run.errs===0,old=S.rooms[r.id]||{};S.rooms[r.id]={perfect:pf||!!old.perfect,best:old.best==null?run.errs:Math.min(old.best,run.errs)};gain(50+(pf?30:0));hist(r.n,'Аяқталды · қате: '+run.errs);save();checkBadges();
+ function finish(){if(V){V.destroy();V=null;cur3d=null;}var pf=run.errs===0,old=S.rooms[r.id]||{};S.rooms[r.id]={perfect:pf||!!old.perfect,best:old.best==null?run.errs:Math.min(old.best,run.errs)};gain(50+(pf?30:0));hist(r.n,'Аяқталды · қате: '+run.errs);save();checkBadges();
   view.textContent='';var p=el('div','panel center');p.appendChild(el('h2','',r.n+' — есік ашылды!'));var dw=el('div','doorw');dw.innerHTML='<svg viewBox="0 0 150 200" aria-hidden="true"><rect x="10" y="10" width="130" height="185" rx="6" fill="#2b3a37"/><rect class="door" x="10" y="10" width="130" height="185" rx="6" fill="#c08a4a" stroke="#7a5320" stroke-width="4"/><circle cx="120" cy="105" r="6" fill="#f6c244"/></svg>';p.appendChild(dw);
   p.appendChild(el('p','',pf?'Қатесіз өттің! +80 XP':'Қателер: '+run.errs+'. +50 XP. Қатесіз өтіп, қосымша 30 XP ал.'));BIO.say(pf?'Ғажап! Бір де қате жоқ. '+rpick(FACTS):'Есік ашылды! '+rpick(FACTS));
   var rw=el('div','row');rw.style.justifyContent='center';var b1=el('button','btn','Зертханалар');b1.type='button';b1.onclick=function(){setTab('rooms');};var b2=el('button','btn sec','Кабинет');b2.type='button';b2.onclick=function(){setTab('me');};rw.appendChild(b1);rw.appendChild(b2);p.appendChild(rw);view.appendChild(p);setTimeout(function(){dw.classList.add('open');},150);}
+ if(LAB3[r.id]&&window.THREE&&!window.__no3d){try{V=build3D(host,api);}catch(e){window.__e3=String(e&&e.stack||e);V=null;host.textContent="";}}
+ if(!V) V=build2D(host,api);
+ cur3d=V;
+ L.objs.forEach(function(o,k){var b=el('button','chip','▶ '+o.n);b.type='button';b.onclick=function(){V.go(k);};nav.appendChild(b);});
+ var db=el('button','chip','🚪 Есік');db.type='button';db.onclick=function(){V.door();};nav.appendChild(db);
+ drawInv();
+ BIO.say(V.destroy&&host.querySelector('canvas')?'Қош келдің! Мен BIO. Есік жабық. Еденді бассаң, кейіпкер жүреді, саусағыңмен сүйреп айналаңды қарауға болады. Алтын ромб — әлі орындалмаған нысан.':'Қош келдің! Мен BIO. Есік жабық. Зертхананы аралап, нысандарды бас: әр тапсырма бір кілт береді.');
 }
 /* режимдер */
 function vModes(){view.textContent='';BIO.say('Қосымша режимдер: жылдамдық, ойлау және ҰБТ деңгейі.');var g=el('div','grid');
