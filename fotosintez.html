@@ -229,11 +229,9 @@ const MS={head:std(0xffffff,{roughness:.6}),tail:glass(0xf3d98a,.3),ps:glass(0xa
 const boxG=new THREE.BoxGeometry(1,1,1);
 const XMIN=-14,XMAX=20;
 (function(){
-  const tail=new THREE.Mesh(boxG,MS.tail); tail.scale.set(XMAX-XMIN,3.0,5.0); tail.position.set((XMAX+XMIN)/2,0,0); g.add(tail);
-  const cols=Math.round((XMAX-XMIN)/1.05), rows=5, cnt=cols*rows*2;
-  const heads=new THREE.InstancedMesh(sphG,MS.head,cnt), mtx=new THREE.Matrix4(); let n=0;
-  [1,-1].forEach(f=>{for(let c=0;c<cols;c++)for(let r=0;r<rows;r++){mtx.makeScale(.36,.36,.36); mtx.setPosition(XMIN+.5+c*1.05,f*1.65,-2.1+r*1.05); heads.setMatrixAt(n++,mtx);}});
-  heads.instanceMatrix.needsUpdate=true; g.add(heads);
+  const W=XMAX-XMIN, cx=(XMAX+XMIN)/2;
+  const tail=new THREE.Mesh(boxG,MS.tail); tail.scale.set(W,1.1,5.0); tail.position.set(cx,0,0); g.add(tail);
+  [1,-1].forEach(f=>{const p=new THREE.Mesh(boxG,MS.head); p.scale.set(W,.32,5.0); p.position.set(cx,f*.71,0); g.add(p);});
 })();
 function blob(mat,x,y,sx,sy,sz){const m=new THREE.Mesh(sphG,mat);m.position.set(x,y,0);m.scale.set(sx,sy,sz);g.add(m);return m;}
 function ballAt(mat,r,x,y,z){const m=new THREE.Mesh(sphG,mat);m.scale.setScalar(r);m.position.set(x,y,z||0);g.add(m);return m;}
