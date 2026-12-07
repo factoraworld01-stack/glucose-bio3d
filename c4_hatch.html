@@ -40,7 +40,7 @@ h1{margin:0;font-family:var(--f-display);font-weight:600;font-size:clamp(22px,3.
 .stagecard{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
 .stage{position:relative;height:clamp(420px,68vh,700px);background:radial-gradient(ellipse at 50% 40%,#17332e 0%,#0c1b18 70%,#08130f 100%)}
 canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-.lab{position:absolute;color:#eaf7f3;font-size:10.5px;line-height:1.2;font-weight:700;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%);
+.lab{position:absolute;color:#eaf7f3;font-size:10.5px;line-height:1.2;font-weight:700;pointer-events:none;white-space:pre;text-align:center;transform:translate(-50%,-50%);
   background:rgba(8,19,15,.6);border:1px solid rgba(255,255,255,.18);padding:1px 6px;border-radius:6px}
 .lab.big{font-size:12px;padding:1px 7px}
 .stage.nolab .lab{display:none!important}
@@ -187,7 +187,7 @@ const key=new THREE.DirectionalLight(0xffffff,.9); key.position.set(6,10,14); sc
 const rim=new THREE.DirectionalLight(0x9fe8d6,.35); rim.position.set(-8,-4,-8); scene.add(rim);
 const root=new THREE.Group(); scene.add(root);
 const g=new THREE.Group(); root.add(g); g.position.set(0,3,0);
-let zoom=1, content={w:38,h:42};
+let zoom=1, content={w:46,h:42};
 function fit(){const w=stage.clientWidth,h=stage.clientHeight; if(!w||!h) return; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); place();}
 const pan={x:0,y:0}; let panK=.05;
 function place(){
@@ -333,8 +333,8 @@ let step=0, playing=false, hold=0, ph=0, T=0, spd=1; const DUR=4.2, NS=6;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const L=(t,get,big)=>addLabel('c4',t,get,{big:big});
 const at=(p,dx,dy)=>()=>V3(p.x+(dx||0),p.y+(dy||0),0);
-L('Мезофилл жасушасы',at(V3(-9,15.2,0)),true);
-L('Көмкерме жасуша',at(V3(-8,-13.2,0)),true);
+L('Мезофилл\nжасушасы',at(V3(-19.6,9.6,0)),true);
+L('Көмкерме\nжасуша',at(V3(-19.8,-6.4,0)),true);
 L('Өткізгіш ұлпа',at(V3(0,-22.6,0)),true);
 L('ФЕП карбоксилаза',at(V3(0,15.6,0)),true);
 L('ФЕП (С₃)',at(NODE.pep,0,-1.7),true);
@@ -343,7 +343,7 @@ L('Малат (С₄)',at(NODE.mal,-.5,-1.7),true);
 L('Пируват (С₃)',at(NODE.pyr,0,-1.7),true);
 L('Қант (ФГА)',at(NODE.sug,0,-1.8),true);
 L('Кальвин циклі',at(RC),true);
-L('Плазмодесмалар',at(V3(-4,3.0,0),-1.5,.9));
+L('Плазмодесмалар',at(V3(1.5,3.0,0)));
 L('CO₂',()=>SR.co2a.s>.3?V3(SR.co2a.p.x,SR.co2a.p.y+1.3,0):null,true);
 L('CO₂',()=>(SR.co2b.s>.3)?V3(SR.co2b.p.x+1.7,SR.co2b.p.y,0):null,true);
 L('АТФ',()=>SR.atp.s>.3?V3(14.6,3.6,0):null);
