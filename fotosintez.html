@@ -40,9 +40,11 @@ h1{margin:0;font-family:var(--f-display);font-weight:600;font-size:clamp(22px,3.
 .stagecard{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
 .stage{position:relative;height:clamp(420px,68vh,700px);background:radial-gradient(ellipse at 50% 40%,#17332e 0%,#0c1b18 70%,#08130f 100%)}
 canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-.lab{position:absolute;color:#eaf7f3;font-size:12px;font-weight:700;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%);
-  background:rgba(8,19,15,.72);border:1px solid rgba(255,255,255,.2);padding:3px 8px;border-radius:7px}
-.lab.big{font-size:15px;padding:2px 9px}
+.lab{position:absolute;color:#eaf7f3;font-size:10.5px;line-height:1.2;font-weight:700;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%);
+  background:rgba(8,19,15,.6);border:1px solid rgba(255,255,255,.18);padding:1px 6px;border-radius:6px}
+.lab.big{font-size:12px;padding:1px 7px}
+.stage.nolab .lab{display:none!important}
+@media (max-width:600px){.lab{font-size:9.5px;padding:1px 5px}.lab.big{font-size:10.5px}}
 .brand{position:absolute;right:12px;bottom:12px;background:#fff;border-radius:9px;padding:5px 9px;pointer-events:none}
 .brand img{display:block;height:28px;width:auto;max-width:100%}
 .hint{position:absolute;right:12px;top:10px;font-size:11px;color:#a8c4bd;pointer-events:none;text-align:right}
@@ -107,6 +109,7 @@ ol.steps button:focus-visible{outline:2px solid var(--accent);outline-offset:2px
           <button class="btn" id="next" type="button" aria-label="Келесі саты">▶</button>
           <button class="btn" id="btnPlay" type="button">▶ Ойнату</button>
           <button class="btn" id="btnAll" type="button">Жалпы сипаттама</button>
+          <label class="ctl"><input id="tgLab" type="checkbox" checked> Жазулар</label>
         </div>
       </div>
     </section>
@@ -349,6 +352,7 @@ $('#btnPlay').addEventListener('click',()=>{
   if(step>=7) step=0; playing=true; playT=2.9; refreshUi();
 });
 const reduceStill=()=>false;
+$('#tgLab').addEventListener('change',e=>stage.classList.toggle('nolab',!e.target.checked));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last=performance.now();
 function frame(now){
