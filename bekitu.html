@@ -155,6 +155,8 @@ var BADGES=[
  {id:'explorer',e:'🔭',n:'Зерттеуші',h:'Барлық '+TOPICS+' тақырыпты ойна',t:function(d){return Object.keys(d.tp).length>=TOPICS;}},
  {id:'exact',e:'🎯',n:'Дәлдік',h:'Сәйкестендіруді қатесіз өт',t:function(d){return !!d.mp;}}
 ];
+var ESCB=[['cell','🔬','Жасуша маманы','Escape Room: жасуша зертханасын аяқта'],['gen','🧬','Генетик','Escape Room: генетикалық зертхананы аяқта'],['anat','🫀','Анатом','Escape Room: адам ағзасы зертханасын аяқта'],['bot','🌿','Ботаник','Escape Room: өсімдіктер зертханасын аяқта'],['mol','⚗️','Молекула шебері','Escape Room: молекулалық биология зертханасын аяқта'],['legend','🏆','Зертхана аңызы','Escape Room: барлық 5 зертхананы аяқта'],['perfect','💎','Мінсіз нәтиже','Escape Room: барлық бөлмені қатесіз өт'],['fast','⚡','Жедел ой','Escape Room: «Уақытқа қарсы» режимінде 100 ұпай жина'],['det','🕵️','Детектив','Escape Room: 3 жағдайды дұрыс шеш'],['boss','👑','Босс жеңімпазы','Escape Room: босс деңгейін жең'],['auth','✍️','Тапсырма авторы','Escape Room: базаға 3 өз тапсырмаңды қос']];
+ESCB.forEach(function(x){BADGES.push({id:'esc_'+x[0],e:x[1],n:x[2],h:x[3],t:function(){return false;}});});
 function blank(){return {name:'',av:AVS[0],xp:0,plays:0,perfect:0,g:{},tp:{},tpp:{},days:{},badges:{},mp:0};}
 function load(){var d=null;try{var s=localStorage.getItem(K); if(s) d=JSON.parse(s);}catch(e){} if(!d) d=mem; if(!d) return blank();
   var b=blank(); for(var k in b) if(!(k in d)) d[k]=b[k]; return d;}
@@ -199,6 +201,7 @@ function draw(m){
 }
 function refresh(){mounts.forEach(draw);}
 window.Prof={
+  award:function(id,silent){var d=load(); if(d.badges[id]) return; var b=BADGES.filter(function(x){return x.id===id;})[0]; if(!b) return; d.badges[id]=today(); save(d); refresh(); if(!silent) toast('🏅 Жаңа марапат: '+b.e+' '+b.n);},
   mount:function(box,full){var m={box:box,full:full,edit:false,picker:false,rs:false}; box.classList.add('prof'); mounts.push(m); draw(m);},
   record:function(game,topic,pct){
     var d=load(), before=lvl(d.xp), gain=2+Math.round(pct/10)+(pct===100?5:0);

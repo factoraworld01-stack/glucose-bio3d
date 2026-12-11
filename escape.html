@@ -220,8 +220,6 @@ svg .st{opacity:0;transition:opacity .6s}svg .st.on{opacity:1}
   <div class="tabs" role="tablist" aria-label="Бөлімдер">
     <button class="tab" role="tab" data-t="rooms" aria-selected="true" type="button">🚪 Зертханалар</button>
     <button class="tab" role="tab" data-t="modes" aria-selected="false" type="button">🎮 Режимдер</button>
-    <button class="tab" role="tab" data-t="me" aria-selected="false" type="button">👤 Кабинет</button>
-    <button class="tab" role="tab" data-t="badges" aria-selected="false" type="button">🏅 Марапаттар</button>
     <button class="tab" role="tab" data-t="bank" aria-selected="false" type="button">📚 Тапсырмалар базасы</button>
   </div>
   <main id="view" aria-live="off"></main>
@@ -249,6 +247,8 @@ var BADGES=[
  {id:'explorer',e:'🔭',n:'Зерттеуші',h:'Барлық '+TOPICS+' тақырыпты ойна',t:function(d){return Object.keys(d.tp).length>=TOPICS;}},
  {id:'exact',e:'🎯',n:'Дәлдік',h:'Сәйкестендіруді қатесіз өт',t:function(d){return !!d.mp;}}
 ];
+var ESCB=[['cell','🔬','Жасуша маманы','Escape Room: жасуша зертханасын аяқта'],['gen','🧬','Генетик','Escape Room: генетикалық зертхананы аяқта'],['anat','🫀','Анатом','Escape Room: адам ағзасы зертханасын аяқта'],['bot','🌿','Ботаник','Escape Room: өсімдіктер зертханасын аяқта'],['mol','⚗️','Молекула шебері','Escape Room: молекулалық биология зертханасын аяқта'],['legend','🏆','Зертхана аңызы','Escape Room: барлық 5 зертхананы аяқта'],['perfect','💎','Мінсіз нәтиже','Escape Room: барлық бөлмені қатесіз өт'],['fast','⚡','Жедел ой','Escape Room: «Уақытқа қарсы» режимінде 100 ұпай жина'],['det','🕵️','Детектив','Escape Room: 3 жағдайды дұрыс шеш'],['boss','👑','Босс жеңімпазы','Escape Room: босс деңгейін жең'],['auth','✍️','Тапсырма авторы','Escape Room: базаға 3 өз тапсырмаңды қос']];
+ESCB.forEach(function(x){BADGES.push({id:'esc_'+x[0],e:x[1],n:x[2],h:x[3],t:function(){return false;}});});
 function blank(){return {name:'',av:AVS[0],xp:0,plays:0,perfect:0,g:{},tp:{},tpp:{},days:{},badges:{},mp:0};}
 function load(){var d=null;try{var s=localStorage.getItem(K); if(s) d=JSON.parse(s);}catch(e){} if(!d) d=mem; if(!d) return blank();
   var b=blank(); for(var k in b) if(!(k in d)) d[k]=b[k]; return d;}
@@ -293,6 +293,7 @@ function draw(m){
 }
 function refresh(){mounts.forEach(draw);}
 window.Prof={
+  award:function(id,silent){var d=load(); if(d.badges[id]) return; var b=BADGES.filter(function(x){return x.id===id;})[0]; if(!b) return; d.badges[id]=today(); save(d); refresh(); if(!silent) toast('🏅 Жаңа марапат: '+b.e+' '+b.n);},
   mount:function(box,full){var m={box:box,full:full,edit:false,picker:false,rs:false}; box.classList.add('prof'); mounts.push(m); draw(m);},
   record:function(game,topic,pct){
     var d=load(), before=lvl(d.xp), gain=2+Math.round(pct/10)+(pct===100?5:0);
@@ -980,7 +981,7 @@ var BADGES=[
  {id:'boss',e:'👑',n:'Босс жеңімпазы',h:'Босс деңгейін жең',t:function(){return S.modes.boss>=1;}},
  {id:'auth',e:'✍️',n:'Тапсырма авторы',h:'Базаға 3 өз тапсырмаңды қос',t:function(){return S.custom.length>=3;}}
 ];
-function checkBadges(){BADGES.forEach(function(b){if(!S.badges[b.id]&&b.t()){S.badges[b.id]=Date.now();toast('🏅 Жаңа марапат: '+b.e+' '+b.n);}});save();}
+function checkBadges(){BADGES.forEach(function(b){if(!S.badges[b.id]&&b.t()){S.badges[b.id]=Date.now();toast('🏅 Жаңа марапат: '+b.e+' '+b.n);}if(S.badges[b.id]&&window.Prof&&Prof.award) Prof.award('esc_'+b.id,true);});save();}
 /* ---- көріністер ---- */
 var view=$('#view'),timer=null,tab='rooms';
 function clearT(){if(timer){clearInterval(timer);timer=null;}}
@@ -1048,7 +1049,7 @@ function runRoom(r){
  function finish(){if(V){V.destroy();V=null;cur3d=null;}var pf=run.errs===0,old=S.rooms[r.id]||{};S.rooms[r.id]={perfect:pf||!!old.perfect,best:old.best==null?run.errs:Math.min(old.best,run.errs)};gain(50+(pf?30:0));hist(r.n,'Аяқталды · қате: '+run.errs);save();checkBadges();
   view.textContent='';var p=el('div','panel center');p.appendChild(el('h2','',r.n+' — есік ашылды!'));var dw=el('div','doorw');dw.innerHTML='<svg viewBox="0 0 150 200" aria-hidden="true"><rect x="10" y="10" width="130" height="185" rx="6" fill="#2b3a37"/><rect class="door" x="10" y="10" width="130" height="185" rx="6" fill="#c08a4a" stroke="#7a5320" stroke-width="4"/><circle cx="120" cy="105" r="6" fill="#f6c244"/></svg>';p.appendChild(dw);
   p.appendChild(el('p','',pf?'Қатесіз өттің! +80 XP':'Қателер: '+run.errs+'. +50 XP. Қатесіз өтіп, қосымша 30 XP ал.'));BIO.say(pf?'Ғажап! Бір де қате жоқ. '+rpick(FACTS):'Есік ашылды! '+rpick(FACTS));
-  var rw=el('div','row');rw.style.justifyContent='center';var b1=el('button','btn','Зертханалар');b1.type='button';b1.onclick=function(){setTab('rooms');};var b2=el('button','btn sec','Кабинет');b2.type='button';b2.onclick=function(){setTab('me');};rw.appendChild(b1);rw.appendChild(b2);p.appendChild(rw);view.appendChild(p);setTimeout(function(){dw.classList.add('open');},150);}
+  var rw=el('div','row');rw.style.justifyContent='center';var b1=el('button','btn','Зертханалар');b1.type='button';b1.onclick=function(){setTab('rooms');};rw.appendChild(b1);p.appendChild(rw);view.appendChild(p);setTimeout(function(){dw.classList.add('open');},150);}
  if(LAB3[r.id]&&window.THREE&&!window.__no3d){try{V=build3D(host,api);}catch(e){window.__e3=String(e&&e.stack||e);V=null;host.textContent="";}}
  if(!V) V=build2D(host,api);
  cur3d=V;
@@ -1082,7 +1083,7 @@ function startBoss(){clearT();var p=modeTop('👑 Босс деңгейі');BIO.
  var multi=pickQ(function(q){return q.a.length>1;},3),hard=pickQ(function(q){return q.d===3&&q.a.length===1;},3),qs=shuf(multi.concat(hard).concat(calcQs())),sc=0;BIO.say('Босс деңгейі: күрделі сұрақтар. Жеңу үшін 6 дұрыс жауап керек. Ишара сұрауға болады.');
  var run={errs:0};p.appendChild(el('p','sub','8 тапсырма: бірнеше дұрыс жауабы бар сұрақтар, есептер және логикалық сұрақтар.'));var box=el('div');p.appendChild(box);
  quiz(box,qs,run,function(){var w=qs.length-run.errs;sc=w;var win=w>=6;if(win) S.modes.boss++;if(w>S.modes.bossBest) S.modes.bossBest=w;gain(w*20+(win?50:0));hist('Босс деңгейі',(win?'Жеңіс':'Жеңілу')+': '+w+' / '+qs.length);save();checkBadges();
-  p.textContent='';p.classList.add('center');p.appendChild(el('h2','',win?'Боссты жеңдің! 👑':'Босс әзірге мықты'));p.appendChild(el('div','big',w+' / '+qs.length));p.appendChild(el('p','',win?'Керемет! +'+(w*20+50)+' XP':'Жеңу үшін 6 дұрыс жауап керек. Кабинеттен қайталауға тиісті тақырыптарды қара.'));BIO.say(win?'Сен нағыз зертхана маманысың!':'Қиын болды ғой. Қателерді қарап, қайта көр.');var r=el('div','row');r.style.justifyContent='center';var b=el('button','btn','Қайта ойнау');b.type='button';b.onclick=startBoss;r.appendChild(b);p.appendChild(r);},'Босс');}
+  p.textContent='';p.classList.add('center');p.appendChild(el('h2','',win?'Боссты жеңдің! 👑':'Босс әзірге мықты'));p.appendChild(el('div','big',w+' / '+qs.length));p.appendChild(el('p','',win?'Керемет! +'+(w*20+50)+' XP':'Жеңу үшін 6 дұрыс жауап керек.'));BIO.say(win?'Сен нағыз зертхана маманысың!':'Қиын болды ғой. Қателерді қарап, қайта көр.');var r=el('div','row');r.style.justifyContent='center';var b=el('button','btn','Қайта ойнау');b.type='button';b.onclick=startBoss;r.appendChild(b);p.appendChild(r);},'Босс');}
 /* кабинет */
 function vMe(){view.textContent='';BIO.say('Мынау — сенің кабинетің: XP, марапаттар, тақырыптар бойынша нәтиже.');var pr=profile(),li=lvl(),nx=LV[li+1];
  var pn=el('div','panel');var h=el('div');h.style.cssText='display:flex;gap:14px;align-items:center;flex-wrap:wrap';var av=el('div','',pr.av||'🦉');av.style.cssText='font-size:40px;width:64px;height:64px;border-radius:18px;background:var(--accent-soft);display:grid;place-items:center';h.appendChild(av);var mm=el('div');mm.style.flex='1 1 220px';mm.appendChild(el('h2','',pr.name||'Оқушы'));mm.appendChild(el('p','sub',(li+1)+'-деңгей · '+LV[li][1]+' · '+S.xp+' XP'+(nx?' (келесіге '+(nx[0]-S.xp)+' XP)':'')));var xb=el('div','xpb'),xi=el('i');xi.style.width=(nx?Math.round((S.xp-LV[li][0])/(nx[0]-LV[li][0])*100):100)+'%';xb.appendChild(xi);mm.appendChild(xb);h.appendChild(mm);pn.appendChild(h);var pe=el('div');pe.id='profE';pn.appendChild(pe);view.appendChild(pn);
@@ -1124,6 +1125,7 @@ document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){setTa
 $('#bioT').onclick=function(){var b=$('#bio');b.classList.toggle('min');$('#bioT').setAttribute('aria-expanded',String(!b.classList.contains('min')));};
 $('#bioHint').onclick=function(){BIO.hint();};$('#bioFact').onclick=function(){BIO.fact();};
 window.__esc={ROOMS:ROOMS,S:function(){return S;},fast:function(v){FAST=v;},code:''};
+if(window.Prof&&Prof.award) Object.keys(S.badges).forEach(function(k){Prof.award('esc_'+k,true);});
 setTab('rooms');
 })();
 
